@@ -139,6 +139,51 @@ function produtosAdmin(){
 function ofertasAdmin(){
  $("adminContent").innerHTML=`<div class="page-actions"><div><h2>Ofertas</h2><p>Escolha quais produtos recebem destaque na home.</p></div><span class="campaign-status ${cfg.bf?"active":""}"><i></i>${cfg.bf?"Publicadas":"Ocultas"}</span></div><section class="admin-card"><div class="card-heading"><div><h2>Seleção da home</h2><p>As ofertas aparecem em uma seção normal da página inicial.</p></div></div><label class="switch-row"><input id="admBfToggle" type="checkbox" ${cfg.bf?"checked":""}><span>Mostrar seção de ofertas</span></label><label class="field">Título da seção<input id="admBanner" maxlength="70" value="${esc(cfg.banner||"")}"></label><div class="offer-list">${produtos.map(p=>`<label class="offer-item"><input type="checkbox" data-offer-id="${p.id}" ${p.destaque_bf?"checked":""}><span><b>${esc(p.nome)}</b><small>${esc(p.categoria||"")}</small></span><strong>${brl(p.preco_promo&&p.preco_promo<p.preco?p.preco_promo:p.preco)}</strong></label>`).join("")||'<p class="muted">Cadastre produtos primeiro.</p>'}</div><button class="primary-btn" id="saveCampaign">Salvar alterações</button></section>`;
 }
+function categoriasAdmin(){
+ const lista=cats();
+ $("adminContent").innerHTML=`<div class="page-actions"><div><h2>Organize suas categorias</h2><p>Crie, renomeie e remova categorias usadas no catálogo.</p></div><button class="primary-btn" data-category-new>+ Nova categoria</button></div>
+ <section class="admin-card category-admin-card"><div class="card-heading"><div><h2>Categorias cadastradas</h2><p>As categorias aparecem nos filtros da loja e no cadastro dos produtos.</p></div><span class="category-count">${lista.length} ${lista.length===1?"categoria":"categorias"}</span></div>
+ <div class="category-admin-list">${lista.map(nome=>{const total=produtos.filter(p=>p.categoria===nome).length;return `<article class="category-admin-item"><div class="category-admin-icon"><i data-lucide="folder"></i></div><div class="category-admin-info"><strong>${esc(nome)}</strong><small>${total} ${total===1?"produto vinculado":"produtos vinculados"}</small></div><div class="category-admin-actions"><button class="secondary-btn" data-category-edit="${esc(nome)}"><i data-lucide="pencil"></i><span>Editar</span></button><button class="category-delete-btn" data-category-delete="${esc(nome)}" aria-label="Excluir ${esc(nome)}"><i data-lucide="trash-2"></i></button></div></article>`}).join("")||'<div class="category-empty"><i data-lucide="folder-plus"></i><strong>Nenhuma categoria cadastrada</strong><span>Adicione sua primeira categoria para organizar os produtos.</span></div>'}</div></section>
+ <div class="category-tip"><i data-lucide="info"></i><span>Ao excluir uma categoria, os produtos vinculados continuam cadastrados, mas ficam sem categoria.</span></div>`;
+}
+function categoryForm(nome=""){
+ const editando=!!nome;
+ $("adminContent").insertAdjacentHTML("beforeend",`<div class="modal-layer" id="categoryOverlay"><form class="category-modal" id="categoryForm">
+ <div class="modal-head"><div><span>ORGANIZAÇÃO DO CATÁLOGO</span><h2>${editando?"Editar categoria":"Nova categoria"}</h2><p>${editando?"Altere o nome e mantenha os produtos vinculados.":"Crie uma categoria para organizar os produtos da loja."}</p></div><button type="button" class="close-btn" data-close-category aria-label="Fechar">×</button></div>
+ <input type="hidden" id="categoryOldName" value="${esc(nome)}">
+ <div class="product-field"><label for="categoryName">Nome da categoria <em>*</em></label><input id="categoryName" type="text" maxlength="40" placeholder="Ex.: Colchões, Sofás, Cabeceiras..." required value="${esc(nome)}" autocomplete="off"></div>
+ <div class="form-error" id="categoryError" role="alert"></div>
+ <div class="modal-actions"><button type="button" class="secondary-btn" data-close-category>Cancelar</button><button type="submit" class="primary-btn" id="saveCategory">${editando?"Salvar alterações":"Criar categoria"} <span>→</span></button></div>
+ </form></div>`);
+ const input=$("categoryName");input?.focus();if(input)input.setSelectionRange(input.value.length,input.value.length);
+}
+async function salvarCategoria(nome,antigo=""){
+ const novo=nome.trim();
+ if(!novo)throw new Error("Digite um nome para a categoria.");
+ const duplicada=cats().some(x=>x.toLocaleLowerCase("pt-BR")===novo.toLocaleLowerCase("pt-BR")&&x!==antigo);
+ if(duplicada)throw new Error("Já existe uma categoria com esse nome.");
+ if(antigo&&antigo!==novo){
+  if(sb){const r=await sb.from("produtos").update({categoria:novo}).eq("categoria",antigo);if(r.error)throw r.error}
+  else produtos=produtos.map(p=>p.categoria===antigo?{...p,categoria:novo}:p);
+  categorias=categorias.map(x=>x===antigo?novo:x);
+ }else if(!antigo&&!categorias.includes(novo))categorias.push(novo);
+ categorias=[...new Set(categorias)].sort((a,b)=>a.localeCompare(b,"pt-BR"));
+ if(!sb)gravar();
+ await salvarCfg({});
+ await carregar();
+}
+async function removerCategoria(nome){
+ const vinculados=produtos.filter(p=>p.categoria===nome).length;
+ if(!confirm(vinculados?`Excluir "${nome}"? ${vinculados} produto(s) ficarão sem categoria, mas não serão excluídos.`:`Excluir a categoria "${nome}"?`))return;
+ if(sb&&vinculados){const r=await sb.from("produtos").update({categoria:null}).eq("categoria",nome);if(r.error)throw r.error}
+ else if(vinculados)produtos=produtos.map(p=>p.categoria===nome?{...p,categoria:null}:p);
+ categorias=categorias.filter(x=>x!==nome);
+ if(!sb)gravar();
+ await salvarCfg({});
+ await carregar();
+ renderAdminAba();
+ toast("Categoria excluída.");
+}
 function configAdmin(){
  $("adminContent").innerHTML=`<div class="page-actions"><div><h2>Configurações</h2><p>Informações técnicas e conexão do painel.</p></div></div><section class="admin-card"><div class="card-heading"><div><h2>Conexão</h2><p>O painel precisa do Supabase para salvar alterações para todos os dispositivos.</p></div></div><div class="connection-box ${sb?"good":""}"><i></i><div><b>${sb?"Supabase conectado":"Supabase não configurado"}</b><span>${sb?"A loja está usando o banco de dados.":"O site está usando dados locais de demonstração."}</span></div></div><button class="secondary-btn" id="testConnection">Testar conexão</button><div id="connectionResult"></div></section><section class="admin-card"><div class="card-heading"><div><h2>Informações da loja</h2><p>Os dados de contato ficam no arquivo CONFIG do projeto.</p></div></div><div class="info-grid"><div><span>WhatsApp</span><b>${esc(CONFIG.whatsapp)}</b></div><div><span>Instagram</span><b>@${esc(CONFIG.instagram)}</b></div><div><span>Endereço</span><b>${esc(CONFIG.endereco)}</b></div><div><span>Horário</span><b>${esc(CONFIG.horario)}</b></div></div></section>`;
 }
@@ -190,6 +235,10 @@ document.addEventListener("click",async e=>{
  if(t.dataset.cat&&PAGE==="loja"){categoria=t.dataset.cat;renderHome();document.querySelector("#produtos")?.scrollIntoView({behavior:"smooth"});return}
  if(t.dataset.scroll){scrollToSection(t.dataset.scroll);return}
  if(t.dataset.adminTab){adminAba=t.dataset.adminTab;renderAdminAba();return}
+ if(t.dataset.categoryNew!==undefined){categoryForm();return}
+ if(t.dataset.categoryEdit){categoryForm(t.dataset.categoryEdit);return}
+ if(t.dataset.categoryDelete){try{await removerCategoria(t.dataset.categoryDelete)}catch(err){toast("Não foi possível excluir: "+err.message,"error")}return}
+ if(t.dataset.closeCategory!==undefined){$("categoryOverlay")?.remove();return}
  if(t.dataset.adminAction==="novo"){productForm();return}
  if(t.dataset.edit){productForm(produtos.find(p=>p.id==t.dataset.edit));return}
  if(t.dataset.closeProduct!==undefined){$("productOverlay")?.remove();return}
@@ -208,6 +257,11 @@ document.addEventListener("change",e=>{
 document.addEventListener("submit",async e=>{
  e.preventDefault();const f=e.target;
  if(f.id==="adminLogin"){try{await entrar(sb?$("aEmail").value.trim():"",$("aSenha").value);await carregar();adminShell()}catch(err){$("aErro").textContent=err.message}return}
+ if(f.id==="categoryForm"){
+  const b=$("saveCategory"),err=$("categoryError");b.disabled=true;b.textContent="Salvando...";
+  try{await salvarCategoria($("categoryName").value,$("categoryOldName").value);$("categoryOverlay")?.remove();renderAdminAba();toast("Categoria salva com sucesso.")}catch(ex){err.textContent=ex.message||String(ex)}finally{b.disabled=false;b.textContent=$("categoryOldName").value?"Salvar alterações":"Criar categoria"}
+  return;
+ }
  if(f.id==="productForm"){
   const b=$("saveProduct"),err=$("formErro");b.disabled=true;b.textContent="Salvando...";
   try{let foto=$("fFotoAtual").value;const file=$("fotoArq").files[0];if(file)foto=await enviarFoto(file);await salvarProduto({id:$("fId").value||undefined,nome:$("fNome").value.trim(),categoria:$("fCat").value.trim()||null,descricao:$("fDesc").value.trim(),preco:Number($("fPreco").value),preco_promo:$("fPromo").value.trim()?Number($("fPromo").value):null,foto,disponivel:$("fDisp").checked,destaque_bf:$("fBf").checked});$("productOverlay").remove();renderAdminAba();toast("Produto salvo com sucesso.")}catch(ex){err.textContent=ex.message||String(ex)}finally{b.disabled=false;b.textContent="Salvar produto"}
