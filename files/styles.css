@@ -338,3 +338,22 @@
 .content-editor input[type=file]{padding:10px!important;background:#fff}
 .content-editor .field small{font-size:.67rem;font-weight:450;color:var(--muted);line-height:1.45}
 @media(max-width:760px){.map-overview iframe{height:330px}}
+
+
+/* Detalhes e vídeos dos produtos */
+.product-details-btn{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:38px;margin:8px 0 9px;padding:8px 10px;border:1px solid #dedfeb;border-radius:9px;background:#fff;color:var(--blue);font-size:.69rem;font-weight:800;cursor:pointer}
+.product-details-btn:hover{background:#f3f4fb;border-color:#c9cbe1}
+.product-detail-overlay{z-index:300;overflow-y:auto}
+.product-detail-modal{width:min(620px,calc(100% - 30px));max-height:90vh;overflow-y:auto;padding:25px;border-radius:18px;background:#fff;box-shadow:0 25px 80px rgba(12,14,40,.24)}
+.product-detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:17px}
+.product-detail-head h2{margin:5px 0 0;color:var(--text);font-size:1.4rem;line-height:1.2}
+.product-detail-video{overflow:hidden;margin:0 0 14px;border-radius:13px;background:#101018}
+.product-detail-video video{display:block;width:100%;max-height:360px;aspect-ratio:16/9;object-fit:contain}
+.product-detail-image{display:block;width:100%;max-height:300px;object-fit:contain;margin:0 0 14px;border-radius:12px;background:#f5f5f7}
+.product-detail-modal>p{color:var(--muted);font-size:.86rem;line-height:1.6}
+.product-detail-modal>strong{display:block;margin:15px 0;font-size:1.35rem;color:var(--text)}
+.product-detail-modal>.primary-btn{display:inline-flex;align-items:center;justify-content:center}
+.video-preview-wrap{flex-wrap:wrap}
+.preview-video{display:block;width:min(220px,100%);max-height:130px;border:1px solid #e5e5ec;border-radius:9px;background:#171717;object-fit:contain}
+.product-video-upload .product-preview-wrap{min-height:70px}
+@media(max-width:700px){.product-detail-modal{width:100%;max-height:92vh;margin:auto 0 0;padding:21px 17px calc(18px + env(safe-area-inset-bottom));border-radius:19px 19px 0 0}.product-detail-head h2{font-size:1.2rem}.product-detail-video video{max-height:260px}.product-detail-modal>.primary-btn{width:100%}}
