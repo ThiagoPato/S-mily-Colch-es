@@ -74,10 +74,20 @@ function toast(msg,type="ok"){let x=$("toast");if(!x){document.body.insertAdjace
 
 function productDetails(p){
  const value=p.preco_promo&&p.preco_promo<p.preco?p.preco_promo:p.preco;
- const media=p.video?("<div class=\"product-detail-video\"><video src=\""+esc(p.video)+"\" controls playsinline preload=\"metadata\"></video></div>"):"";
- const image=p.foto?("<img class=\"product-detail-image\" src=\""+esc(p.foto)+"\" alt=\""+esc(p.nome)+"\">"):"";
+ const gallery=[];
+ if(p.foto)gallery.push({type:"image",src:p.foto,label:"Foto do produto"});
+ if(p.video)gallery.push({type:"video",src:p.video,label:"Vídeo do produto"});
+ const renderStage=item=>item.type==="video"
+  ?"<video src=\""+esc(item.src)+"\" controls playsinline preload=\"metadata\"></video>"
+  :"<img src=\""+esc(item.src)+"\" alt=\""+esc(p.nome)+"\">";
+ const stage=gallery.length
+  ?"<div class=\"product-gallery-stage\" id=\"productGalleryStage\">"+renderStage(gallery[0])+"</div>"
+  :"<div class=\"product-gallery-empty\">Imagem do produto não disponível</div>";
+ const thumbs=gallery.length>1
+  ?"<div class=\"product-gallery-thumbs\" aria-label=\"Selecionar mídia do produto\">"+gallery.map((item,i)=>"<button type=\"button\" class=\"product-gallery-thumb "+(i===0?"active":"")+"\" data-gallery-src=\""+esc(item.src)+"\" data-gallery-type=\""+item.type+"\" aria-label=\""+item.label+"\">"+(item.type==="video"?"<span class=\"gallery-video-thumb\"><video src=\""+esc(item.src)+"#t=0.1\" muted playsinline preload=\"metadata\"></video><i>▶</i></span>":"<img src=\""+esc(item.src)+"\" alt=\"\">")+"</button>").join("")+"</div>"
+  :"";
  $("productDetailOverlay")?.remove();
- document.body.insertAdjacentHTML("beforeend","<div class=\"modal-layer product-detail-overlay\" id=\"productDetailOverlay\"><section class=\"product-detail-modal\"><div class=\"product-detail-head\"><div><span>"+esc(p.categoria||"Produto")+"</span><h2>"+esc(p.nome)+"</h2></div><button class=\"close-btn\" type=\"button\" data-close-product-detail>×</button></div>"+media+image+"<p>"+esc(p.descricao||"")+"</p><strong>"+brl(value)+"</strong><p><a class=\"primary-btn\" href=\""+zapProduto(p,value)+"\" target=\"_blank\">Consultar pelo WhatsApp →</a></p></section></div>");
+ document.body.insertAdjacentHTML("beforeend","<div class=\"modal-layer product-detail-overlay\" id=\"productDetailOverlay\"><section class=\"product-detail-modal\"><div class=\"product-detail-head\"><div><span>"+esc(p.categoria||"Produto")+"</span><h2>"+esc(p.nome)+"</h2></div><button class=\"close-btn\" type=\"button\" data-close-product-detail>×</button></div><div class=\"product-gallery\">"+stage+thumbs+"</div><p>"+esc(p.descricao||"")+"</p><strong>"+brl(value)+"</strong><p><a class=\"primary-btn\" href=\""+zapProduto(p,value)+"\" target=\"_blank\">Consultar pelo WhatsApp →</a></p></section></div>");
 }
 function productCard(p,offer=false,i=0){
  const promo=p.preco_promo&&p.preco_promo<p.preco,valor=promo?p.preco_promo:p.preco,pct=promo?Math.round((1-p.preco_promo/p.preco)*100):0;
@@ -297,6 +307,7 @@ document.addEventListener("click",async e=>{
  if(t.dataset.edit){productForm(produtos.find(p=>p.id==t.dataset.edit));return}
  if(t.dataset.closeProduct!==undefined){$("productOverlay")?.remove();return}
  if(t.dataset.productDetails){const p=produtos.find(x=>String(x.id)===String(t.dataset.productDetails));if(p)productDetails(p);return}
+ if(t.dataset.gallerySrc){const stage=$("productGalleryStage");if(!stage)return;stage.innerHTML=t.dataset.galleryType==="video"?"<video src=\""+esc(t.dataset.gallerySrc)+"\" controls autoplay playsinline preload=\"metadata\"></video>":"<img src=\""+esc(t.dataset.gallerySrc)+"\" alt=\"Mídia do produto\">";document.querySelectorAll(".product-gallery-thumb").forEach(x=>x.classList.toggle("active",x===t));return}
  if(t.dataset.closeProductDetail!==undefined||t.id==="productDetailOverlay"){$("productDetailOverlay")?.remove();return}
  if(t.id==="removeVideo"){$("fVideoAtual").value="";$("videoArq").value="";$("videoCameraArq").value="";$("prevVideo").removeAttribute("src");$("prevVideo").style.display="none";$("videoPreviewHint").style.display="";t.hidden=true;return}
  if(t.dataset.delete){if(confirm("Excluir este produto?"))try{await excluirProduto(t.dataset.delete);renderAdminAba();toast("Produto excluído.")}catch(err){toast("Não foi possível excluir: "+err.message,"error")}return}
