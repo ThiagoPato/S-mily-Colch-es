@@ -56,12 +56,19 @@ function footer(){
   <div><h4>Fale conosco</h4><p><a href="contato.html">Contato</a></p><p><a href="https://instagram.com/${SITE_NAV.instagram}" target="_blank" rel="noopener">@${esc(SITE_NAV.instagram)}</a></p></div>
  </div><div class="wrap footer-bottom"><span>© ${new Date().getFullYear()} Sâmilly Colchões</span><a href="admin.html">Área do lojista</a></div></footer>`;
 }
+function showProductDetails(p){
+ const promo=p.preco_promo&&p.preco_promo<p.preco,value=promo?p.preco_promo:p.preco;
+ const media=p.video?("<div class=\"product-detail-video\"><video src=\""+esc(p.video)+"\" controls playsinline preload=\"metadata\"></video></div>"):"";
+ const image=p.foto?("<img class=\"product-detail-image\" src=\""+esc(p.foto)+"\" alt=\""+esc(p.nome)+"\">"):"";
+ $("productDetailOverlay")?.remove();
+ document.body.insertAdjacentHTML("beforeend","<div class=\"modal-layer product-detail-overlay\" id=\"productDetailOverlay\"><section class=\"product-detail-modal\"><div class=\"product-detail-head\"><div><span>"+esc(p.categoria||"Produto")+"</span><h2>"+esc(p.nome)+"</h2></div><button class=\"close-btn\" type=\"button\" data-close-product-detail>×</button></div>"+media+image+"<p>"+esc(p.descricao||"")+"</p><strong>"+brl(value)+"</strong><p><a class=\"primary-btn\" href=\""+wa("Olá! Tenho interesse no produto "+p.nome+", no valor de "+brl(value)+".")+" \" target=\"_blank\">Consultar pelo WhatsApp →</a></p></section></div>");
+}
 function card(p,i=0){
  const promo=p.preco_promo&&p.preco_promo<p.preco;
  const value=promo?p.preco_promo:p.preco;
  const pct=promo?Math.round((1-p.preco_promo/p.preco)*100):0;
  const image=`<img class="${p.foto?"":"editorial-fallback"}" src="${esc(p.foto||siteFallbackImage(p))}" alt="${esc(p.nome)}" loading="lazy">`;
- return `<article class="product-card" style="--delay:${Math.min(i*45,220)}ms"><div class="product-image">${promo?`<span class="discount">-${pct}%</span>`:""}${image}</div><div class="product-body"><span class="product-category">${esc(p.categoria||"Produto")}</span><h3>${esc(p.nome)}</h3><p>${esc(p.descricao||"")}</p><div class="product-price">${promo?`<del>${brl(p.preco)}</del>`:""}<strong>${brl(value)}</strong></div>${p.disponivel?`<a class="product-cta" href="${wa(`Olá! Tenho interesse no produto ${p.nome}, no valor de ${brl(value)}.`)}" target="_blank" rel="noopener">Consultar pelo WhatsApp <span>→</span></a>`:'<span class="product-unavailable">Indisponível no momento</span>'}</div></article>`;
+ return `<article class="product-card" style="--delay:${Math.min(i*45,220)}ms"><div class="product-image">${promo?`<span class="discount">-${pct}%</span>`:""}${image}</div><div class="product-body"><span class="product-category">${esc(p.categoria||"Produto")}</span><h3>${esc(p.nome)}</h3><p>${esc(p.descricao||"")}</p><div class="product-price">${promo?`<del>${brl(p.preco)}</del>`:""}<strong>${brl(value)}</strong></div><button class="product-details-btn" type="button" data-product-detail-id="${esc(p.id)}">Ver mais informações ↗</button>${p.disponivel?`<a class="product-cta" href="${wa(`Olá! Tenho interesse no produto ${p.nome}, no valor de ${brl(value)}.`)}" target="_blank" rel="noopener">Consultar pelo WhatsApp <span>→</span></a>`:'<span class="product-unavailable">Indisponível no momento</span>'}</div></article>`;
 }
 function catalogMarkup(list){
  return list.length?list.map(card).join(""):'<div class="empty-state">Não encontramos produtos para sua busca.</div>';
@@ -129,6 +136,7 @@ function enhanceHome(){
  document.querySelectorAll('.text-btn').forEach(a=>{a.href="contato.html";a.removeAttribute("target")});
 }
 function loaderDone(){const x=$("pageLoader");if(!x)return;requestAnimationFrame(()=>setTimeout(()=>{x.classList.add("hidden");setTimeout(()=>x.remove(),260)},430));}
+document.addEventListener("click",e=>{const d=e.target.closest("[data-product-detail-id]");if(d){const p=products().find(x=>String(x.id)===String(d.dataset.productDetailId));if(p)showProductDetails(p);return}if(e.target.closest("[data-close-product-detail]")||e.target.id==="productDetailOverlay")$("productDetailOverlay")?.remove()});
 function initSite(){
  if(SITE_PAGE==="catalogo")renderCatalogo();
  else if(SITE_PAGE==="ofertas")renderOfertas();
