@@ -55,6 +55,13 @@ async function excluirProduto(id){
  await carregar();
 }
 async function salvarCfg(n){cfg={...cfg,...n};if(sb){const r=await sb.from("config").upsert({id:1,bf:cfg.bf,banner:cfg.banner,categorias,conteudo:cfg.conteudo||{}});if(r.error)throw r.error}else gravar()}
+async function enviarVideo(file){
+ if(!file)return "";
+ if(!/^video\\/(mp4|webm|ogg)$/.test(file.type))throw new Error("Formato inválido. Use MP4, WebM ou OGG.");
+ if(file.size>50*1024*1024)throw new Error("O vídeo deve ter no máximo 50 MB.");
+ if(sb){const ext=(file.name.split(".").pop()||"mp4").toLowerCase().replace(/[^a-z0-9]/g,"");const name="videos/"+Date.now()+"_"+Math.random().toString(36).slice(2,8)+"."+ext;const u=await sb.storage.from("produtos").upload(name,file,{contentType:file.type});if(u.error)throw u.error;return sb.storage.from("produtos").getPublicUrl(name).data.publicUrl}
+ return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("Falha ao ler vídeo"));reader.readAsDataURL(file)});
+}
 async function enviarFoto(file){
  const blob=await new Promise((res,rej)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const r=Math.min(1,1400/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=img.width*r;c.height=img.height*r;c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);c.toBlob(b=>b?res(b):rej(new Error("Falha ao processar imagem")),"image/jpeg",.86)};img.onerror=()=>rej(new Error("Imagem inválida"));img.src=url});
  if(sb){const name=`${Date.now()}_${Math.random().toString(36).slice(2,8)}.jpg`;const u=await sb.storage.from("produtos").upload(name,blob,{contentType:"image/jpeg"});if(u.error)throw u.error;return sb.storage.from("produtos").getPublicUrl(name).data.publicUrl}
@@ -65,6 +72,13 @@ async function entrar(email,senha){if(sb){const r=await sb.auth.signInWithPasswo
 async function sair(){if(sb)await sb.auth.signOut();sessaoOk=false}
 function toast(msg,type="ok"){let x=$("toast");if(!x){document.body.insertAdjacentHTML("beforeend",'<div id="toast"></div>');x=$("toast")}x.textContent=msg;x.className="toast "+type+" show";clearTimeout(window.__toast);window.__toast=setTimeout(()=>x.classList.remove("show"),3200)}
 
+function productDetails(p){
+ const value=p.preco_promo&&p.preco_promo<p.preco?p.preco_promo:p.preco;
+ const media=p.video?("<div class=\"product-detail-video\"><video src=\""+esc(p.video)+"\" controls playsinline preload=\"metadata\"></video></div>"):"";
+ const image=p.foto?("<img class=\"product-detail-image\" src=\""+esc(p.foto)+"\" alt=\""+esc(p.nome)+"\">"):"";
+ $("productDetailOverlay")?.remove();
+ document.body.insertAdjacentHTML("beforeend","<div class=\"modal-layer product-detail-overlay\" id=\"productDetailOverlay\"><section class=\"product-detail-modal\"><div class=\"product-detail-head\"><div><span>"+esc(p.categoria||"Produto")+"</span><h2>"+esc(p.nome)+"</h2></div><button class=\"close-btn\" type=\"button\" data-close-product-detail>×</button></div>"+media+image+"<p>"+esc(p.descricao||"")+"</p><strong>"+brl(value)+"</strong><p><a class=\"primary-btn\" href=\""+zapProduto(p,value)+"\" target=\"_blank\">Consultar pelo WhatsApp →</a></p></section></div>");
+}
 function productCard(p,offer=false,i=0){
  const promo=p.preco_promo&&p.preco_promo<p.preco,valor=promo?p.preco_promo:p.preco,pct=promo?Math.round((1-p.preco_promo/p.preco)*100):0;
  const img=`<img class="${p.foto?"":"editorial-fallback"}" src="${esc(p.foto||productFallbackImage(p))}" alt="${esc(p.nome)}" loading="lazy">`;
@@ -72,6 +86,7 @@ function productCard(p,offer=false,i=0){
    <div class="product-image">${promo?'<span class="discount">-'+pct+'%</span>':""}${img}</div>
    <div class="product-body"><span class="product-category">${esc(p.categoria||"Produto")}</span><h3>${esc(p.nome)}</h3><p>${esc(p.descricao||"")}</p>
    <div class="product-price">${promo?'<del>'+brl(p.preco)+'</del>':""}<strong>${brl(valor)}</strong></div>
+   <button class="product-details-btn" type="button" data-product-details="${esc(p.id)}">Ver mais informações ↗</button>
    ${p.disponivel?`<a class="product-cta" href="${zapProduto(p,valor)}" target="_blank" rel="noopener">Consultar pelo WhatsApp <span>→</span></a>`:'<span class="product-unavailable">Indisponível no momento</span>'}
    </div></article>`;
 }
@@ -224,7 +239,7 @@ function configAdmin(){
  $("adminContent").innerHTML=`<div class="page-actions"><div><h2>Configurações</h2><p>Informações técnicas e conexão do painel.</p></div></div><section class="admin-card"><div class="card-heading"><div><h2>Conexão</h2><p>O painel precisa do Supabase para salvar alterações para todos os dispositivos.</p></div></div><div class="connection-box ${sb?"good":""}"><i></i><div><b>${sb?"Supabase conectado":"Supabase não configurado"}</b><span>${sb?"A loja está usando o banco de dados.":"O site está usando dados locais de demonstração."}</span></div></div><button class="secondary-btn" id="testConnection">Testar conexão</button><div id="connectionResult"></div></section><section class="admin-card"><div class="card-heading"><div><h2>Informações da loja</h2><p>Os dados de contato ficam no arquivo CONFIG do projeto.</p></div></div><div class="info-grid"><div><span>WhatsApp</span><b>${esc(CONFIG.whatsapp)}</b></div><div><span>Instagram</span><b>@${esc(CONFIG.instagram)}</b></div><div><span>Endereço</span><b>${esc(CONFIG.endereco)}</b></div><div><span>Horário</span><b>${esc(CONFIG.horario)}</b></div></div></section>`;
 }
 function productForm(p=null){
- const fotoAtual=p?.foto||"";
+ const fotoAtual=p?.foto||"",videoAtual=p?.video||"";
  $("adminContent").insertAdjacentHTML("beforeend",`<div class="modal-layer" id="productOverlay">
   <form class="product-modal product-modal-clean" id="productForm">
    <div class="modal-head">
@@ -233,6 +248,7 @@ function productForm(p=null){
    </div>
    <input type="hidden" id="fId" value="${esc(p?.id||"")}">
    <input type="hidden" id="fFotoAtual" value="${esc(fotoAtual)}">
+   <input type="hidden" id="fVideoAtual" value="${esc(videoAtual)}">
    
    <div class="form-grid product-fields">
     <div class="product-field span-2"><label for="fNome">Nome do produto <em>*</em></label><input id="fNome" type="text" maxlength="80" placeholder="Ex.: Colchão Ortopédico Queen" autocomplete="off" required value="${esc(p?.nome||"")}"><small>Use um nome claro para facilitar a identificação.</small></div>
@@ -246,6 +262,7 @@ function productForm(p=null){
     <label class="upload-button" for="fotoArq"><i data-lucide="image-plus"></i><span>Escolher imagem</span><input id="fotoArq" type="file" accept="image/jpeg,image/png,image/webp"></label>
     <div class="product-preview-wrap"><img id="prevFoto" class="preview-img" src="${esc(fotoAtual)}" alt="Prévia da imagem do produto" style="${fotoAtual?"display:block":"display:none"}"><span id="previewHint" ${fotoAtual?'style="display:none"':""}>A prévia da imagem aparecerá aqui.</span></div>
    </section>
+   <section class="product-image-upload product-video-upload"><div><strong>Vídeo do produto (opcional)</strong><p>MP4, WebM ou OGG, até 50 MB.</p></div><label class="upload-button" for="videoArq"><i data-lucide="video"></i><span>Escolher vídeo</span><input id="videoArq" type="file" accept="video/mp4,video/webm,video/ogg"></label><div class="product-preview-wrap video-preview-wrap"><video id="prevVideo" class="preview-video" src="${esc(videoAtual)}" controls playsinline preload="metadata" ${videoAtual?"":"style=\"display:none\""}></video><span id="videoPreviewHint" ${videoAtual?'style="display:none"':""}>Nenhum vídeo selecionado.</span><button type="button" class="secondary-btn" id="removeVideo" ${videoAtual?"":"hidden"}>Remover vídeo</button></div></section>
    <div class="product-options">
     <label class="product-check"><input id="fDisp" type="checkbox" ${p?.disponivel!==false?"checked":""}><span><b>Produto disponível</b><small>Exibir como disponível na loja.</small></span></label>
     <label class="product-check"><input id="fBf" type="checkbox" ${p?.destaque_bf?"checked":""}><span><b>Destacar nas ofertas</b><small>Incluir na seleção de ofertas da página inicial.</small></span></label>
@@ -278,6 +295,9 @@ document.addEventListener("click",async e=>{
  if(t.dataset.adminAction==="novo"){productForm();return}
  if(t.dataset.edit){productForm(produtos.find(p=>p.id==t.dataset.edit));return}
  if(t.dataset.closeProduct!==undefined){$("productOverlay")?.remove();return}
+ if(t.dataset.productDetails){const p=produtos.find(x=>String(x.id)===String(t.dataset.productDetails));if(p)productDetails(p);return}
+ if(t.dataset.closeProductDetail!==undefined||t.id==="productDetailOverlay"){$("productDetailOverlay")?.remove();return}
+ if(t.id==="removeVideo"){$("fVideoAtual").value="";$("videoArq").value="";$("prevVideo").removeAttribute("src");$("prevVideo").style.display="none";$("videoPreviewHint").style.display="";t.hidden=true;return}
  if(t.dataset.delete){if(confirm("Excluir este produto?"))try{await excluirProduto(t.dataset.delete);renderAdminAba();toast("Produto excluído.")}catch(err){toast("Não foi possível excluir: "+err.message,"error")}return}
  if(t.id==="adminSair"){await sair();adminLogin();return}
  if(t.id==="saveCampaign")try{await salvarCampanha();renderAdminAba();toast("Ofertas atualizadas.")}catch(err){toast("Erro ao salvar: "+err.message,"error")}
@@ -289,6 +309,7 @@ document.addEventListener("input",e=>{
 });
 document.addEventListener("change",e=>{
  if(e.target.id==="fotoArq"&&e.target.files[0]){const img=$("prevFoto"),hint=$("previewHint");if(img.dataset.objectUrl)URL.revokeObjectURL(img.dataset.objectUrl);img.dataset.objectUrl=URL.createObjectURL(e.target.files[0]);img.src=img.dataset.objectUrl;img.style.display="block";if(hint)hint.style.display="none"}
+ if(e.target.id==="videoArq"&&e.target.files[0]){const v=$("prevVideo");v.src=URL.createObjectURL(e.target.files[0]);v.style.display="block";$("videoPreviewHint").style.display="none";$("removeVideo").hidden=false}
 });
 document.addEventListener("submit",async e=>{
  e.preventDefault();const f=e.target;
@@ -301,7 +322,7 @@ document.addEventListener("submit",async e=>{
  if(f.id==="conteudoForm"){const b=$("saveContent");b.disabled=true;b.textContent="Salvando...";try{await salvarConteudo(f);renderAdminAba();toast("Conteúdo atualizado.")}catch(ex){toast("Erro ao salvar: "+(ex.message||ex),"error")}finally{b.disabled=false;b.innerHTML='Salvar conteúdo <span>→</span>'}return;}
  if(f.id==="productForm"){
   const b=$("saveProduct"),err=$("formErro");b.disabled=true;b.textContent="Salvando...";
-  try{let foto=$("fFotoAtual").value;const file=$("fotoArq").files[0];if(file)foto=await enviarFoto(file);await salvarProduto({id:$("fId").value||undefined,nome:$("fNome").value.trim(),categoria:$("fCat").value.trim()||null,descricao:$("fDesc").value.trim(),preco:Number($("fPreco").value),preco_promo:$("fPromo").value.trim()?Number($("fPromo").value):null,foto,disponivel:$("fDisp").checked,destaque_bf:$("fBf").checked});$("productOverlay").remove();renderAdminAba();toast("Produto salvo com sucesso.")}catch(ex){err.textContent=ex.message||String(ex)}finally{b.disabled=false;b.textContent="Salvar produto"}
+  try{let foto=$("fFotoAtual").value,video=$("fVideoAtual").value;const file=$("fotoArq").files[0],vf=$("videoArq").files[0];if(file)foto=await enviarFoto(file);if(vf)video=await enviarVideo(vf);await salvarProduto({id:$("fId").value||undefined,nome:$("fNome").value.trim(),categoria:$("fCat").value.trim()||null,descricao:$("fDesc").value.trim(),preco:Number($("fPreco").value),preco_promo:$("fPromo").value.trim()?Number($("fPromo").value):null,foto,video:video||null,disponivel:$("fDisp").checked,destaque_bf:$("fBf").checked});$("productOverlay").remove();renderAdminAba();toast("Produto salvo com sucesso.")}catch(ex){err.textContent=ex.message||String(ex)}finally{b.disabled=false;b.textContent="Salvar produto"}
  }
 });
 async function init(){
