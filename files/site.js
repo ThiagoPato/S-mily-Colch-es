@@ -12,6 +12,7 @@ const KEY="samilly_demo_v4";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const brl=v=>Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const siteFallbackImage=p=>{const c=(p.categoria||"").toLowerCase();if(c.includes("sof"))return "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=900&q=85";if(c.includes("cama")||c.includes("banho"))return "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=900&q=85";if(c.includes("tapete"))return "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=900&q=85";return "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=85"};
 const wa=t=>`https://wa.me/${SITE_NAV.whatsapp}?text=${encodeURIComponent(t)}`;
 const seed={
  produtos:[
@@ -56,7 +57,7 @@ function card(p,i=0){
  const promo=p.preco_promo&&p.preco_promo<p.preco;
  const value=promo?p.preco_promo:p.preco;
  const pct=promo?Math.round((1-p.preco_promo/p.preco)*100):0;
- const image=p.foto?`<img src="${esc(p.foto)}" alt="${esc(p.nome)}" loading="lazy">`:`<span class="foto-placeholder">SC</span>`;
+ const image=`<img class="${p.foto?"":"editorial-fallback"}" src="${esc(p.foto||siteFallbackImage(p))}" alt="${esc(p.nome)}" loading="lazy">`;
  return `<article class="product-card" style="--delay:${Math.min(i*45,220)}ms"><div class="product-image">${promo?`<span class="discount">-${pct}%</span>`:""}${image}</div><div class="product-body"><span class="product-category">${esc(p.categoria||"Produto")}</span><h3>${esc(p.nome)}</h3><p>${esc(p.descricao||"")}</p><div class="product-price">${promo?`<del>${brl(p.preco)}</del>`:""}<strong>${brl(value)}</strong></div>${p.disponivel?`<a class="product-cta" href="${wa(`Olá! Tenho interesse no produto ${p.nome}, no valor de ${brl(value)}.`)}" target="_blank" rel="noopener">Consultar pelo WhatsApp <span>→</span></a>`:'<span class="product-unavailable">Indisponível no momento</span>'}</div></article>`;
 }
 function catalogMarkup(list){
