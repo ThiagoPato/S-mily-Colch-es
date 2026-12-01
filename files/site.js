@@ -85,7 +85,7 @@ const factoryData=()=>pageContent.fabrica||{};
 const storeAddress=(store,city)=>store.endereco||city;
 const mapEmbed=(address)=>"https://www.google.com/maps?q="+encodeURIComponent(address)+"&output=embed";
 function storeCard(store,city,icon){
- const address=storeAddress(store,city),map=store.mapa||("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(address));
+ const address=storeAddress(store,city),map=/^https?:\/\//i.test(store.mapa||"")?store.mapa:("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(address));
  return `<article class="location-card"><div class="location-card-icon"><i data-lucide="${icon}"></i></div><div><span class="eyebrow dark">Nossa unidade</span><h2>${esc(store.nome||("Sâmilly Colchões — "+city))}</h2><p class="location-address">${esc(address)}</p><p>${esc(store.horario||"Consulte o horário de atendimento pelo WhatsApp.")}</p><a class="primary-btn" href="${esc(map)}" target="_blank" rel="noopener">Ver no Google Maps <span>↗</span></a></div></article>`;
 }
 function renderAtendimento(){
