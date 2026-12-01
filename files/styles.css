@@ -279,3 +279,54 @@
  .category-modal .modal-actions{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));margin:18px -17px calc(-16px - env(safe-area-inset-bottom));padding:13px 17px calc(16px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid #ececf0}
  .category-modal .modal-actions button{flex:1;justify-content:center}
 }
+
+
+/* Páginas institucionais e editor de conteúdo */
+.trust-card{display:flex;align-items:center;gap:15px;color:inherit;text-decoration:none;cursor:pointer;transition:transform .22s,box-shadow .22s}
+.trust-card:hover{transform:translateY(-4px);box-shadow:0 16px 35px rgba(25,28,80,.09)}
+.location-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.location-card{display:grid;grid-template-columns:48px minmax(0,1fr);gap:17px;padding:26px;border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:0 10px 30px rgba(20,22,60,.035)}
+.location-card-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:#f0f1fa;color:var(--blue)}
+.location-card-icon svg{width:22px;height:22px}
+.location-card h2{margin:5px 0 10px;font-size:1.2rem;color:var(--text)}
+.location-card p{margin:6px 0;color:var(--muted);font-size:.83rem;line-height:1.55}
+.location-card .location-address{font-weight:700;color:var(--text)}
+.location-card .primary-btn{margin-top:12px;min-height:42px}
+.institutional-cta{margin:35px 0 10px;padding:30px;border-radius:18px;background:#f5f5fa;text-align:center}
+.institutional-cta h2{margin:0 0 8px;font-size:1.45rem;color:var(--text)}
+.institutional-cta p{margin:0 0 17px;color:var(--muted);font-size:.88rem}
+.factory-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.factory-gallery figure{margin:0;overflow:hidden;aspect-ratio:4/3;border-radius:15px;background:#f2f2f6}
+.factory-gallery img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .45s}
+.factory-gallery figure:hover img{transform:scale(1.045)}
+.factory-empty{grid-column:1/-1;min-height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;border:1px dashed #d7d8e4;border-radius:16px;text-align:center;color:var(--muted)}
+.factory-empty svg{width:34px;height:34px;margin-bottom:10px;color:var(--blue)}
+.factory-empty h2{margin:0 0 7px;color:var(--text);font-size:1.15rem}
+.factory-empty p{margin:0;font-size:.82rem}
+.map-section{margin-top:45px}
+.map-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.map-frame{padding:12px;border:1px solid var(--line);border-radius:15px;background:#fff}
+.map-frame h3{margin:3px 4px 11px;font-size:.92rem;color:var(--text)}
+.map-frame iframe{display:block;width:100%;height:310px;border:0;border-radius:10px;background:#f2f2f6}
+.content-editor{padding:25px}
+.content-editor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.content-editor-section{padding:18px;border:1px solid var(--line);border-radius:13px;background:#fcfcfe}
+.content-editor-section h3{margin:0 0 15px;color:var(--text);font-size:.9rem}
+.content-editor .field{display:flex;flex-direction:column;gap:7px;margin:13px 0;color:var(--text);font-size:.74rem;font-weight:700}
+.content-editor .field input,.content-editor .field textarea{width:100%;min-height:43px;padding:11px 12px;border:1px solid #dedfe7;border-radius:9px;background:#fff;color:var(--text);font:inherit;font-size:.78rem;outline:0}
+.content-editor .field textarea{resize:vertical;line-height:1.5}
+.content-editor .field input:focus,.content-editor .field textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(41,45,134,.08)}
+.content-editor .divider{height:1px;margin:24px 0;background:var(--line)}
+.content-editor-note{margin:8px 0 0;color:var(--muted);font-size:.7rem;line-height:1.5}
+.content-editor .modal-actions{justify-content:flex-start;margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+@media(max-width:760px){
+ .location-grid,.map-grid,.content-editor-grid{grid-template-columns:1fr}
+ .factory-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .location-card{padding:20px;grid-template-columns:40px minmax(0,1fr);gap:12px}
+ .location-card-icon{width:40px;height:40px}
+ .map-frame iframe{height:260px}
+ .content-editor{padding:17px}
+ .content-editor-section{padding:14px}
+ .institutional-cta{padding:24px 18px}
+}
+@media(max-width:420px){.factory-gallery{grid-template-columns:1fr}.factory-gallery figure{aspect-ratio:16/10}}
