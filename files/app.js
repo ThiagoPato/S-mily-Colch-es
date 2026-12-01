@@ -4,7 +4,7 @@ const CONFIG={
   supabaseUrl:"",
   supabaseKey:"",
   adminSenha:"samilly123",
-  endereco:"Av. Tocantins, em frente à Ótica Popular • Porto Franco - MA",
+  endereco:"Lojas em Campestre do Maranhão - MA e Porto Franco - MA",
   horario:"Seg a Sex, 08:00 às 18:00 • Sáb, 08:00 às 12:00",
   instagram:"colchoes_samilly"
 };
@@ -95,7 +95,7 @@ function renderHome(){
  <section class="section wrap" id="produtos"><div class="section-heading"><div><span class="eyebrow dark">Conheça a coleção</span><h2>Nossos produtos</h2><p>Encontre o que precisa para sua casa.</p></div></div>
  <div class="filter-row"><button class="filter-chip ${categoria==="Todas"?"active":""}" data-cat="Todas">Todos</button>${cats().map(c=>`<button class="filter-chip ${categoria===c?"active":""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("")}</div><div class="product-grid" id="grade"></div></section>
  ${ofertas.length?'<section class="offer-section" id="ofertas"><div class="wrap"><div class="offer-heading"><div><span class="eyebrow dark">Seleção especial</span><h2>Ofertas da semana</h2><p>Alguns produtos com condições especiais.</p></div><a href="#ofertas" class="outline-btn">Ver ofertas</a></div><div class="product-grid" id="gradeOfertas"></div></div></section>':""}
- <section class="about-section" id="sobre"><div class="wrap about-grid"><div><span class="eyebrow dark">A Sâmilly</span><h2>Conforto sem complicação.</h2><p>A Sâmilly Colchões nasceu para oferecer produtos de qualidade e um atendimento que realmente ajuda na escolha.</p><a class="primary-btn" href="${zapLoja()}" target="_blank">Fale com a gente <span>→</span></a></div><div class="about-card"><b>Porto Franco — MA</b><span>Atendimento próximo, produtos selecionados e uma experiência simples do começo ao fim.</span></div></div></section>
+ <section class="about-section" id="sobre"><div class="wrap about-grid"><div><span class="eyebrow dark">A Sâmilly</span><h2>Conforto sem complicação.</h2><p>Com fabricação própria em Campestre do Maranhão e lojas em Campestre do Maranhão e Porto Franco, a Sâmilly une produção, variedade e atendimento próximo para ajudar você a escolher.</p><a class="primary-btn" href="${zapLoja()}" target="_blank">Fale com a gente <span>→</span></a></div><div class="about-card"><b>Campestre do Maranhão e Porto Franco — MA</b><span>Fabricação própria em Campestre do Maranhão, com atendimento nas duas lojas.</span></div></div></section>
  </main>`;
  renderGrade();document.getElementById("rodape").innerHTML=footer();
 }
