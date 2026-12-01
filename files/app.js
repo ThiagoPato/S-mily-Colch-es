@@ -203,7 +203,7 @@ document.addEventListener("input",e=>{
  if(e.target.id==="adminBusca"){const q=e.target.value.toLowerCase();document.querySelectorAll("#adminLista .admin-product").forEach(x=>x.style.display=x.textContent.toLowerCase().includes(q)?"":"none")}
 });
 document.addEventListener("change",e=>{
- if(e.target.id==="fotoArq"&&e.target.files[0]){const img=$("prevFoto");img.src=URL.createObjectURL(e.target.files[0]);img.style.display="block"}
+ if(e.target.id==="fotoArq"&&e.target.files[0]){const img=$("prevFoto"),hint=$("previewHint");if(img.dataset.objectUrl)URL.revokeObjectURL(img.dataset.objectUrl);img.dataset.objectUrl=URL.createObjectURL(e.target.files[0]);img.src=img.dataset.objectUrl;img.style.display="block";if(hint)hint.style.display="none"}
 });
 document.addEventListener("submit",async e=>{
  e.preventDefault();const f=e.target;
