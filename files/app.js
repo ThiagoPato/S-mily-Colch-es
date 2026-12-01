@@ -143,7 +143,38 @@ function configAdmin(){
  $("adminContent").innerHTML=`<div class="page-actions"><div><h2>Configurações</h2><p>Informações técnicas e conexão do painel.</p></div></div><section class="admin-card"><div class="card-heading"><div><h2>Conexão</h2><p>O painel precisa do Supabase para salvar alterações para todos os dispositivos.</p></div></div><div class="connection-box ${sb?"good":""}"><i></i><div><b>${sb?"Supabase conectado":"Supabase não configurado"}</b><span>${sb?"A loja está usando o banco de dados.":"O site está usando dados locais de demonstração."}</span></div></div><button class="secondary-btn" id="testConnection">Testar conexão</button><div id="connectionResult"></div></section><section class="admin-card"><div class="card-heading"><div><h2>Informações da loja</h2><p>Os dados de contato ficam no arquivo CONFIG do projeto.</p></div></div><div class="info-grid"><div><span>WhatsApp</span><b>${esc(CONFIG.whatsapp)}</b></div><div><span>Instagram</span><b>@${esc(CONFIG.instagram)}</b></div><div><span>Endereço</span><b>${esc(CONFIG.endereco)}</b></div><div><span>Horário</span><b>${esc(CONFIG.horario)}</b></div></div></section>`;
 }
 function productForm(p=null){
- $("adminContent").insertAdjacentHTML("beforeend",`<div class="modal-layer" id="productOverlay"><form class="product-modal" id="productForm"><div class="modal-head"><div><span>CATÁLOGO</span><h2>${p?"Editar produto":"Novo produto"}</h2></div><button type="button" class="close-btn" data-close-product>×</button></div><input type="hidden" id="fId" value="${esc(p?.id||"")}"><input type="hidden" id="fFotoAtual" value="${esc(p?.foto||"")}"><div class="form-grid"><label>Nome do produto<input id="fNome" maxlength="80" required value="${esc(p?.nome||"")}"></label><label>Categoria<input id="fCat" list="listaCats" maxlength="40" value="${esc(p?.categoria||"")}"></label><datalist id="listaCats">${cats().map(c=>`<option value="${esc(c)}">`).join("")}</datalist><label class="span-2">Descrição<textarea id="fDesc" rows="3" maxlength="220">${esc(p?.descricao||"")}</textarea></label><label>Preço<input id="fPreco" type="number" min="0" step=".01" required value="${p?.preco??""}"></label><label>Preço promocional<input id="fPromo" type="number" min="0" step=".01" value="${p?.preco_promo??""}"></label></div><label class="upload-field"><span>Imagem do produto</span><input id="fotoArq" type="file" accept="image/*"><small>JPG ou PNG. A imagem será otimizada automaticamente.</small></label><img id="prevFoto" class="preview-img" src="${esc(p?.foto||"")}" style="${p?.foto?"display:block":""}" alt=""><div class="checks"><label><input id="fDisp" type="checkbox" ${p?.disponivel!==false?"checked":""}> Produto disponível</label><label><input id="fBf" type="checkbox" ${p?.destaque_bf?"checked":""}> Mostrar em ofertas</label></div><div class="form-error" id="formErro"></div><div class="modal-actions"><button type="button" class="secondary-btn" data-close-product>Cancelar</button><button class="primary-btn" id="saveProduct">Salvar produto</button></div></form></div>`);
+ const fotoAtual=p?.foto||"";
+ $("adminContent").insertAdjacentHTML("beforeend",`<div class="modal-layer" id="productOverlay">
+  <form class="product-modal product-modal-clean" id="productForm">
+   <div class="modal-head">
+    <div><span>CATÁLOGO DE PRODUTOS</span><h2>${p?"Editar produto":"Adicionar produto"}</h2><p>Preencha as informações que serão exibidas na loja.</p></div>
+    <button type="button" class="close-btn" data-close-product aria-label="Fechar">×</button>
+   </div>
+   <input type="hidden" id="fId" value="${esc(p?.id||"")}">
+   <input type="hidden" id="fFotoAtual" value="${esc(fotoAtual)}">
+   <datalist id="listaCats">${cats().map(c=>`<option value="${esc(c)}">`).join("")}</datalist>
+   <div class="form-grid product-fields">
+    <div class="product-field span-2"><label for="fNome">Nome do produto <em>*</em></label><input id="fNome" type="text" maxlength="80" placeholder="Ex.: Colchão Ortopédico Queen" autocomplete="off" required value="${esc(p?.nome||"")}"><small>Use um nome claro para facilitar a identificação.</small></div>
+    <div class="product-field span-2"><label for="fCat">Categoria</label><input id="fCat" type="text" list="listaCats" maxlength="40" placeholder="Ex.: Colchões" value="${esc(p?.categoria||"")}"></div>
+    <div class="product-field span-2"><label for="fDesc">Descrição</label><textarea id="fDesc" rows="3" maxlength="220" placeholder="Descreva os detalhes e diferenciais do produto...">${esc(p?.descricao||"")}</textarea><small>Uma descrição curta ajuda o cliente a entender o produto.</small></div>
+    <div class="product-field"><label for="fPreco">Preço normal (R$) <em>*</em></label><div class="price-input-wrap"><span>R$</span><input id="fPreco" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00" required value="${p?.preco??""}"></div></div>
+    <div class="product-field"><label for="fPromo">Preço promocional (R$)</label><div class="price-input-wrap"><span>R$</span><input id="fPromo" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Opcional" value="${p?.preco_promo??""}"></div><small>Deixe vazio se não estiver em promoção.</small></div>
+   </div>
+   <section class="product-image-upload">
+    <div><strong>Foto do produto</strong><p>Escolha uma imagem nítida. JPG, PNG ou WebP.</p></div>
+    <label class="upload-button" for="fotoArq"><i data-lucide="image-plus"></i><span>Escolher imagem</span><input id="fotoArq" type="file" accept="image/jpeg,image/png,image/webp"></label>
+    <div class="product-preview-wrap"><img id="prevFoto" class="preview-img" src="${esc(fotoAtual)}" alt="Prévia da imagem do produto" style="${fotoAtual?"display:block":"display:none"}"><span id="previewHint" ${fotoAtual?'style="display:none"':""}>A prévia da imagem aparecerá aqui.</span></div>
+   </section>
+   <div class="product-options">
+    <label class="product-check"><input id="fDisp" type="checkbox" ${p?.disponivel!==false?"checked":""}><span><b>Produto disponível</b><small>Exibir como disponível na loja.</small></span></label>
+    <label class="product-check"><input id="fBf" type="checkbox" ${p?.destaque_bf?"checked":""}><span><b>Destacar nas ofertas</b><small>Incluir na seleção de ofertas da página inicial.</small></span></label>
+   </div>
+   <div class="form-error" id="formErro" role="alert"></div>
+   <div class="modal-actions"><button type="button" class="secondary-btn" data-close-product>Cancelar</button><button class="primary-btn" id="saveProduct" type="submit">Salvar produto <span>→</span></button></div>
+  </form>
+ </div>`);
+ refreshAdminIcons();
+ const nome=$("fNome");if(nome){nome.focus();nome.setSelectionRange(nome.value.length,nome.value.length)}
 }
 async function salvarCampanha(){
  await salvarCfg({bf:$("admBfToggle").checked,banner:$("admBanner").value.trim()||"Ofertas especiais Sâmilly"});
