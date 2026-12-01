@@ -19,6 +19,8 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const brl=v=>Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const cats=()=>[...new Set(produtos.map(p=>p.categoria).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pt-BR"));
 const wa=(text)=>`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(text)}`;
+const productFallbackImage=p=>{const c=(p.categoria||"").toLowerCase();if(c.includes("sof"))return "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=900&q=85";if(c.includes("cama")||c.includes("banho"))return "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=900&q=85";if(c.includes("tapete"))return "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=900&q=85";return "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=85"};
+const refreshAdminIcons=()=>{if(window.lucide?.createIcons)window.lucide.createIcons({attrs:{"stroke-width":1.8}})};
 const zapProduto=(p,valor)=>wa(`Olá! Tenho interesse no produto ${p.nome}, no valor de ${brl(valor)}.`);
 const zapLoja=()=>wa("Olá! Gostaria de conhecer os produtos da Sâmilly Colchões.");
 const seed={produtos:[
@@ -65,7 +67,7 @@ function toast(msg,type="ok"){let x=$("toast");if(!x){document.body.insertAdjace
 
 function productCard(p,offer=false,i=0){
  const promo=p.preco_promo&&p.preco_promo<p.preco,valor=promo?p.preco_promo:p.preco,pct=promo?Math.round((1-p.preco_promo/p.preco)*100):0;
- const img=p.foto?`<img src="${esc(p.foto)}" alt="${esc(p.nome)}" loading="lazy">`:`<span class="foto-placeholder">SC</span>`;
+ const img=`<img src="${esc(p.foto||productFallbackImage(p))}" alt="${esc(p.nome)}" loading="lazy">`;
  return `<article class="product-card" style="--delay:${Math.min(i*45,250)}ms">
    <div class="product-image">${promo?'<span class="discount">-'+pct+'%</span>':""}${img}</div>
    <div class="product-body"><span class="product-category">${esc(p.categoria||"Produto")}</span><h3>${esc(p.nome)}</h3><p>${esc(p.descricao||"")}</p>
@@ -90,8 +92,8 @@ function renderHome(){
  $("cabecalho").innerHTML=header();
  $("conteudo").innerHTML=`
  <main>
- <section class="hero"><div class="wrap hero-grid"><div><span class="eyebrow">Sâmilly Colchões • Porto Franco</span><h1>Seu descanso merece o melhor.</h1><p>Colchões, sofás, cabeceiras e produtos para deixar sua casa mais confortável.</p><div class="hero-actions"><a class="primary-btn" href="#produtos">Ver produtos <span>→</span></a><a class="text-btn" href="${zapLoja()}" target="_blank">Falar com a loja</a></div></div><div class="hero-note"><span>Atendimento próximo</span><strong>Escolha com calma.</strong><p>Converse com nossa equipe e encontre a opção certa para sua casa.</p></div></div></section>
- <section class="trust"><div class="wrap trust-grid"><div><b>01</b><span>Atendimento direto</span><small>Fale com a nossa equipe.</small></div><div><b>02</b><span>Produtos selecionados</span><small>Conforto para todos os ambientes.</small></div><div><b>03</b><span>Porto Franco</span><small>Uma loja perto de você.</small></div></div></section>
+ <section class="hero"><div class="wrap hero-grid"><div><span class="eyebrow">Sâmilly Colchões • Porto Franco</span><h1>Seu descanso merece o melhor.</h1><p>Colchões, sofás, cabeceiras e produtos para deixar sua casa mais confortável.</p><div class="hero-actions"><a class="primary-btn" href="#produtos">Ver produtos <span>→</span></a><a class="text-btn" href="${zapLoja()}" target="_blank">Falar com a loja</a></div></div><div class="hero-visual"><img src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1200&q=90" alt="Quarto aconchegante com cama e decoração contemporânea"><div class="hero-visual-caption"><span>CONFORTO PARA SUA CASA</span><strong>Escolha com calma.</strong></div></div></div></section>
+ <section class="trust"><div class="wrap trust-grid"><div><b data-lucide="messages-square"></b><span>Atendimento direto</span><small>Fale com a nossa equipe.</small></div><div><b data-lucide="badge-check"></b><span>Fabricação própria</span><small>Produção em Campestre do Maranhão.</small></div><div><b data-lucide="map-pin"></b><span>Duas lojas</span><small>Campestre e Porto Franco.</small></div></div></section>
  <section class="section wrap" id="produtos"><div class="section-heading"><div><span class="eyebrow dark">Conheça a coleção</span><h2>Nossos produtos</h2><p>Encontre o que precisa para sua casa.</p></div></div>
  <div class="filter-row"><button class="filter-chip ${categoria==="Todas"?"active":""}" data-cat="Todas">Todos</button>${cats().map(c=>`<button class="filter-chip ${categoria===c?"active":""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("")}</div><div class="product-grid" id="grade"></div></section>
  ${ofertas.length?'<section class="offer-section" id="ofertas"><div class="wrap"><div class="offer-heading"><div><span class="eyebrow dark">Seleção especial</span><h2>Ofertas da semana</h2><p>Alguns produtos com condições especiais.</p></div><a href="#ofertas" class="outline-btn">Ver ofertas</a></div><div class="product-grid" id="gradeOfertas"></div></div></section>':""}
@@ -110,8 +112,8 @@ function adminLogin(){
  document.body.className="admin-body";$("conteudo").innerHTML=`<main class="admin-login"><form class="login-card" id="adminLogin"><a class="admin-login-brand" href="index.html"><b>SÂMILLY</b><span>COLCHÕES</span></a><h1>Entrar no painel</h1><p>Gerencie o catálogo e as ofertas da loja.</p>${!sb?'<div class="admin-warning">Modo local ativo. Configure o Supabase antes de colocar o painel em produção.</div>':""}${sb?'<label>E-mail<input id="aEmail" type="email" required autocomplete="username"></label>':""}<label>Senha<input id="aSenha" type="password" required autocomplete="current-password"></label><div class="form-error" id="aErro"></div><button class="primary-btn full">Entrar <span>→</span></button><a class="back-link" href="index.html">← Voltar para a loja</a></form></main>`;
 }
 function adminShell(){
- document.body.className="admin-body";$("conteudo").innerHTML=`<div class="admin-shell"><aside class="admin-sidebar"><a class="admin-logo" href="index.html"><b>SÂMILLY</b><span>COLCHÕES</span></a><nav><button data-admin-tab="dashboard" class="active"><i>⌂</i> Visão geral</button><button data-admin-tab="produtos"><i>□</i> Produtos</button><button data-admin-tab="ofertas"><i>◇</i> Ofertas</button><button data-admin-tab="config"><i>⚙</i> Configurações</button></nav><div class="sidebar-bottom"><a href="index.html">Ver loja</a><button id="adminSair">Sair</button></div></aside><main class="admin-main"><header class="admin-header"><div><span class="admin-overline">PAINEL DA LOJA</span><h1 id="adminTitle">Visão geral</h1></div><div id="adminStatus"></div></header><div class="admin-content" id="adminContent"></div></main></div>`;
- renderAdminAba();
+ document.body.className="admin-body";$("conteudo").innerHTML=`<div class="admin-shell"><aside class="admin-sidebar"><a class="admin-logo" href="index.html"><b>SÂMILLY</b><span>COLCHÕES</span></a><div class="sidebar-label">MENU PRINCIPAL</div><nav><button data-admin-tab="dashboard" class="active"><i data-lucide="layout-dashboard"></i><span>Visão geral</span></button><button data-admin-tab="produtos"><i data-lucide="package"></i><span>Produtos</span></button><button data-admin-tab="ofertas"><i data-lucide="tags"></i><span>Ofertas</span></button><button data-admin-tab="config"><i data-lucide="sliders-horizontal"></i><span>Configurações</span></button></nav><div class="sidebar-bottom"><a href="index.html"><i data-lucide="store"></i><span>Ver loja</span></a><button id="adminSair"><i data-lucide="log-out"></i><span>Sair</span></button></div></aside><main class="admin-main"><header class="admin-header"><div><span class="admin-overline">PAINEL DA LOJA</span><h1 id="adminTitle">Visão geral</h1></div><div id="adminStatus"></div></header><div class="admin-content" id="adminContent"></div></main></div>`;
+ renderAdminAba();refreshAdminIcons();
 }
 function adminStatus() {return `<span class="connection"><i class="${sb?"online":"offline"}"></i>${sb?"Conectado":"Modo local"}</span>`}
 function renderAdminAba(){
@@ -120,6 +122,7 @@ function renderAdminAba(){
  document.querySelectorAll("[data-admin-tab]").forEach(x=>x.classList.toggle("active",x.dataset.adminTab===adminAba));
  const c=$("adminContent");c.classList.remove("admin-enter");void c.offsetWidth;c.classList.add("admin-enter");
  if(adminAba==="dashboard")dashboard();else if(adminAba==="produtos")produtosAdmin();else if(adminAba==="ofertas")ofertasAdmin();else configAdmin();
+ refreshAdminIcons();
 }
 function dashboard(){
  const promo=produtos.filter(p=>p.preco_promo&&p.preco_promo<p.preco).length;
