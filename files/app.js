@@ -204,7 +204,7 @@ function conteudoAdmin(){
  <div class="divider"></div><div class="card-heading"><div><h2>Fabricação própria</h2><p>Personalize o texto e adicione fotos da fábrica. Cole uma URL de imagem por linha.</p></div></div>
  <label class="field">Título<input name="fabTitulo" maxlength="90" value="${esc(fabrica.titulo||"Conheça nossa fabricação")}"></label>
  <label class="field">Descrição<textarea name="fabDescricao" rows="3" maxlength="500">${esc(fabrica.descricao||"Nossa fabricação própria fica em Campestre do Maranhão. Conheça um pouco do nosso processo e da estrutura da Sâmilly.")}</textarea></label>
- <label class="field">Imagens da fábrica — uma URL por linha<textarea name="fabImagens" rows="5" placeholder="https://...">${esc((fabrica.imagens||[]).join("\n"))}</textarea></label>
+ <label class="field">Adicionar fotos da fábrica<input name="fabArquivos" type="file" accept="image/jpeg,image/png,image/webp" multiple><small>Selecione várias fotos para enviar à galeria.</small></label><label class="field">Imagens já cadastradas — uma URL por linha<textarea name="fabImagens" rows="5" placeholder="https://...">${esc((fabrica.imagens||[]).join("\n"))}</textarea></label>
  <p class="content-editor-note">Dica: envie as fotos para um serviço de hospedagem de imagens e cole aqui os links públicos. Use imagens reais da fábrica.</p>
  <div class="modal-actions"><button class="primary-btn" id="saveContent" type="submit">Salvar conteúdo <span>→</span></button></div>
  </form>
@@ -213,6 +213,7 @@ function conteudoAdmin(){
 async function salvarConteudo(form){
  const v=n=>form.elements[n].value.trim();
  const imagens=v("fabImagens").split("\n").map(x=>x.trim()).filter(x=>/^https?:\/\//i.test(x));
+ for(const arquivo of [...(form.elements.fabArquivos.files||[])])imagens.push(await enviarFoto(arquivo));
  await salvarCfg({conteudo:{lojas:{
   campestre:{nome:v("campNome"),endereco:v("campEndereco"),horario:v("campHorario"),mapa:v("campMapa")},
   porto:{nome:v("portoNome"),endereco:v("portoEndereco"),horario:v("portoHorario"),mapa:v("portoMapa")}
