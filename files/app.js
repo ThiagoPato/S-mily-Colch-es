@@ -67,7 +67,7 @@ function toast(msg,type="ok"){let x=$("toast");if(!x){document.body.insertAdjace
 
 function productCard(p,offer=false,i=0){
  const promo=p.preco_promo&&p.preco_promo<p.preco,valor=promo?p.preco_promo:p.preco,pct=promo?Math.round((1-p.preco_promo/p.preco)*100):0;
- const img=`<img src="${esc(p.foto||productFallbackImage(p))}" alt="${esc(p.nome)}" loading="lazy">`;
+ const img=`<img class="${p.foto?"":"editorial-fallback"}" src="${esc(p.foto||productFallbackImage(p))}" alt="${esc(p.nome)}" loading="lazy">`;
  return `<article class="product-card" style="--delay:${Math.min(i*45,250)}ms">
    <div class="product-image">${promo?'<span class="discount">-'+pct+'%</span>':""}${img}</div>
    <div class="product-body"><span class="product-category">${esc(p.categoria||"Produto")}</span><h3>${esc(p.nome)}</h3><p>${esc(p.descricao||"")}</p>
@@ -99,7 +99,7 @@ function renderHome(){
  ${ofertas.length?'<section class="offer-section" id="ofertas"><div class="wrap"><div class="offer-heading"><div><span class="eyebrow dark">Seleção especial</span><h2>Ofertas da semana</h2><p>Alguns produtos com condições especiais.</p></div><a href="#ofertas" class="outline-btn">Ver ofertas</a></div><div class="product-grid" id="gradeOfertas"></div></div></section>':""}
  <section class="about-section" id="sobre"><div class="wrap about-grid"><div><span class="eyebrow dark">A Sâmilly</span><h2>Conforto sem complicação.</h2><p>Com fabricação própria em Campestre do Maranhão e lojas em Campestre do Maranhão e Porto Franco, a Sâmilly une produção, variedade e atendimento próximo para ajudar você a escolher.</p><a class="primary-btn" href="${zapLoja()}" target="_blank">Fale com a gente <span>→</span></a></div><div class="about-card"><b>Campestre do Maranhão e Porto Franco — MA</b><span>Fabricação própria em Campestre do Maranhão, com atendimento nas duas lojas.</span></div></div></section>
  </main>`;
- renderGrade();document.getElementById("rodape").innerHTML=footer();
+ renderGrade();document.getElementById("rodape").innerHTML=footer();refreshAdminIcons();
 }
 function renderGrade(){
  const termo=busca.trim().toLowerCase(),lista=produtos.filter(p=>(categoria==="Todas"||p.categoria===categoria)&&(!termo||`${p.nome} ${p.descricao||""} ${p.categoria||""}`.toLowerCase().includes(termo)));
