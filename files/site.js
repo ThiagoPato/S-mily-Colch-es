@@ -3,7 +3,7 @@
 /* Sâmilly — navegação multipágina e experiência visual */
 const SITE_NAV={
  whatsapp:"5599984973676",
- endereco:"Av. Tocantins, em frente à Ótica Popular • Porto Franco - MA",
+ endereco:"Lojas em Campestre do Maranhão - MA e Porto Franco - MA",
  horario:"Seg a Sex, 08:00 às 18:00 • Sáb, 08:00 às 12:00",
  instagram:"colchoes_samilly"
 };
@@ -77,7 +77,7 @@ function renderOfertas(){
 }
 function renderSobre(){
  renderHeaderFooter();
- $("conteudo").innerHTML=`<main><section class="page-hero"><div class="wrap"><span class="eyebrow dark">A Sâmilly</span><h1>Conforto sem complicação.</h1><p>Uma experiência simples para você encontrar produtos para sua casa e falar diretamente com nossa equipe.</p></div></section><section class="about-section"><div class="wrap about-grid"><div><span class="eyebrow dark">Nossa proposta</span><h2>Escolha com calma. Compre com confiança.</h2><p>A Sâmilly Colchões busca unir produtos selecionados, atendimento próximo e uma experiência de compra clara, sem complicação.</p><a class="primary-btn" href="contato.html">Fale conosco <span>→</span></a></div><div class="about-card"><b>Porto Franco — MA</b><span>${esc(SITE_NAV.endereco)}<br><br>${esc(SITE_NAV.horario)}</span></div></div></section></main>`;
+ $("conteudo").innerHTML=`<main><section class="page-hero"><div class="wrap"><span class="eyebrow dark">A Sâmilly</span><h1>Conforto sem complicação.</h1><p>Com fabricação própria em Campestre do Maranhão e lojas em Campestre do Maranhão e Porto Franco, você encontra produtos para sua casa e atendimento próximo.</p></div></section><section class="about-section"><div class="wrap about-grid"><div><span class="eyebrow dark">Nossa proposta</span><h2>Escolha com calma. Compre com confiança.</h2><p>A Sâmilly Colchões conta com fabricação própria em Campestre do Maranhão e lojas em Campestre do Maranhão e Porto Franco, unindo produtos selecionados e atendimento próximo.</p><a class="primary-btn" href="contato.html">Fale conosco <span>→</span></a></div><div class="about-card"><b>Campestre do Maranhão e Porto Franco — MA</b><span>${esc(SITE_NAV.endereco)}<br><br>${esc(SITE_NAV.horario)}</span></div></div></section></main>`;
 }
 function renderContato(){
  renderHeaderFooter();
