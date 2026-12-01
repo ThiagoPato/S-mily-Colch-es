@@ -259,10 +259,10 @@ function productForm(p=null){
    </div>
    <section class="product-image-upload">
     <div><strong>Foto do produto</strong><p>Escolha uma imagem nítida. JPG, PNG ou WebP.</p></div>
-    <label class="upload-button" for="fotoArq"><i data-lucide="image-plus"></i><span>Escolher imagem</span><input id="fotoArq" type="file" accept="image/*" capture="environment"></label>
+    <div class="upload-options"><label class="upload-button" for="fotoCameraArq"><i data-lucide="camera"></i><span>Tirar foto agora</span><input id="fotoCameraArq" type="file" accept="image/*" capture="environment"></label><label class="upload-button" for="fotoArq"><i data-lucide="images"></i><span>Escolher da galeria</span><input id="fotoArq" type="file" accept="image/*"></label></div>
     <div class="product-preview-wrap"><img id="prevFoto" class="preview-img" src="${esc(fotoAtual)}" alt="Prévia da imagem do produto" style="${fotoAtual?"display:block":"display:none"}"><span id="previewHint" ${fotoAtual?'style="display:none"':""}>A prévia da imagem aparecerá aqui.</span></div>
    </section>
-   <section class="product-image-upload product-video-upload"><div><strong>Vídeo do produto (opcional)</strong><p>MP4, WebM ou OGG, até 50 MB.</p></div><label class="upload-button" for="videoArq"><i data-lucide="video"></i><span>Escolher vídeo</span><input id="videoArq" type="file" accept="video/mp4,video/webm,video/ogg"></label><div class="product-preview-wrap video-preview-wrap"><video id="prevVideo" class="preview-video" src="${esc(videoAtual)}" controls playsinline preload="metadata" ${videoAtual?"":"style=\"display:none\""}></video><span id="videoPreviewHint" ${videoAtual?'style="display:none"':""}>Nenhum vídeo selecionado.</span><button type="button" class="secondary-btn" id="removeVideo" ${videoAtual?"":"hidden"}>Remover vídeo</button></div></section>
+   <section class="product-image-upload product-video-upload"><div><strong>Vídeo do produto (opcional)</strong><p>MP4, WebM ou OGG, até 50 MB.</p></div><div class="upload-options"><label class="upload-button" for="videoCameraArq"><i data-lucide="video"></i><span>Gravar agora</span><input id="videoCameraArq" type="file" accept="video/*" capture="environment"></label><label class="upload-button" for="videoArq"><i data-lucide="folder-open"></i><span>Escolher da galeria</span><input id="videoArq" type="file" accept="video/mp4,video/webm,video/ogg"></label></div><div class="product-preview-wrap video-preview-wrap"><video id="prevVideo" class="preview-video" src="${esc(videoAtual)}" controls playsinline preload="metadata" ${videoAtual?"":"style=\"display:none\""}></video><span id="videoPreviewHint" ${videoAtual?'style="display:none"':""}>Nenhum vídeo selecionado.</span><button type="button" class="secondary-btn" id="removeVideo" ${videoAtual?"":"hidden"}>Remover vídeo</button></div></section>
    <div class="product-options">
     <label class="product-check"><input id="fDisp" type="checkbox" ${p?.disponivel!==false?"checked":""}><span><b>Produto disponível</b><small>Exibir como disponível na loja.</small></span></label>
     <label class="product-check"><input id="fBf" type="checkbox" ${p?.destaque_bf?"checked":""}><span><b>Destacar nas ofertas</b><small>Incluir na seleção de ofertas da página inicial.</small></span></label>
@@ -298,7 +298,7 @@ document.addEventListener("click",async e=>{
  if(t.dataset.closeProduct!==undefined){$("productOverlay")?.remove();return}
  if(t.dataset.productDetails){const p=produtos.find(x=>String(x.id)===String(t.dataset.productDetails));if(p)productDetails(p);return}
  if(t.dataset.closeProductDetail!==undefined||t.id==="productDetailOverlay"){$("productDetailOverlay")?.remove();return}
- if(t.id==="removeVideo"){$("fVideoAtual").value="";$("videoArq").value="";$("prevVideo").removeAttribute("src");$("prevVideo").style.display="none";$("videoPreviewHint").style.display="";t.hidden=true;return}
+ if(t.id==="removeVideo"){$("fVideoAtual").value="";$("videoArq").value="";$("videoCameraArq").value="";$("prevVideo").removeAttribute("src");$("prevVideo").style.display="none";$("videoPreviewHint").style.display="";t.hidden=true;return}
  if(t.dataset.delete){if(confirm("Excluir este produto?"))try{await excluirProduto(t.dataset.delete);renderAdminAba();toast("Produto excluído.")}catch(err){toast("Não foi possível excluir: "+err.message,"error")}return}
  if(t.id==="adminSair"){await sair();adminLogin();return}
  if(t.id==="saveCampaign")try{await salvarCampanha();renderAdminAba();toast("Ofertas atualizadas.")}catch(err){toast("Erro ao salvar: "+err.message,"error")}
@@ -309,8 +309,8 @@ document.addEventListener("input",e=>{
  if(e.target.id==="adminBusca"){const q=e.target.value.toLowerCase();document.querySelectorAll("#adminLista .admin-product").forEach(x=>x.style.display=x.textContent.toLowerCase().includes(q)?"":"none")}
 });
 document.addEventListener("change",e=>{
- if(e.target.id==="fotoArq"&&e.target.files[0]){const img=$("prevFoto"),hint=$("previewHint");if(img.dataset.objectUrl)URL.revokeObjectURL(img.dataset.objectUrl);img.dataset.objectUrl=URL.createObjectURL(e.target.files[0]);img.src=img.dataset.objectUrl;img.style.display="block";if(hint)hint.style.display="none"}
- if(e.target.id==="videoArq"&&e.target.files[0]){const v=$("prevVideo");v.src=URL.createObjectURL(e.target.files[0]);v.style.display="block";$("videoPreviewHint").style.display="none";$("removeVideo").hidden=false}
+ if(["fotoArq","fotoCameraArq"].includes(e.target.id)&&e.target.files[0]){const other=$(e.target.id==="fotoArq"?"fotoCameraArq":"fotoArq");if(other)other.value="";const img=$("prevFoto"),hint=$("previewHint");if(img.dataset.objectUrl)URL.revokeObjectURL(img.dataset.objectUrl);img.dataset.objectUrl=URL.createObjectURL(e.target.files[0]);img.src=img.dataset.objectUrl;img.style.display="block";if(hint)hint.style.display="none"}
+ if(["videoArq","videoCameraArq"].includes(e.target.id)&&e.target.files[0]){const other=$(e.target.id==="videoArq"?"videoCameraArq":"videoArq");if(other)other.value="";const v=$("prevVideo");v.src=URL.createObjectURL(e.target.files[0]);v.style.display="block";$("videoPreviewHint").style.display="none";$("removeVideo").hidden=false}
 });
 document.addEventListener("submit",async e=>{
  e.preventDefault();const f=e.target;
@@ -323,7 +323,7 @@ document.addEventListener("submit",async e=>{
  if(f.id==="conteudoForm"){const b=$("saveContent");b.disabled=true;b.textContent="Salvando...";try{await salvarConteudo(f);renderAdminAba();toast("Conteúdo atualizado.")}catch(ex){toast("Erro ao salvar: "+(ex.message||ex),"error")}finally{b.disabled=false;b.innerHTML='Salvar conteúdo <span>→</span>'}return;}
  if(f.id==="productForm"){
   const b=$("saveProduct"),err=$("formErro");b.disabled=true;b.textContent="Salvando...";
-  try{let foto=$("fFotoAtual").value,video=$("fVideoAtual").value;const file=$("fotoArq").files[0],vf=$("videoArq").files[0];if(file)foto=await enviarFoto(file);if(vf)video=await enviarVideo(vf);await salvarProduto({id:$("fId").value||undefined,nome:$("fNome").value.trim(),categoria:$("fCat").value.trim()||null,descricao:$("fDesc").value.trim(),preco:Number($("fPreco").value),preco_promo:$("fPromo").value.trim()?Number($("fPromo").value):null,foto,video:video||null,disponivel:$("fDisp").checked,destaque_bf:$("fBf").checked});$("productOverlay").remove();renderAdminAba();toast("Produto salvo com sucesso.")}catch(ex){err.textContent=ex.message||String(ex)}finally{b.disabled=false;b.textContent="Salvar produto"}
+  try{let foto=$("fFotoAtual").value,video=$("fVideoAtual").value;const file=$("fotoArq").files[0]||$("fotoCameraArq").files[0],vf=$("videoArq").files[0]||$("videoCameraArq").files[0];if(file)foto=await enviarFoto(file);if(vf)video=await enviarVideo(vf);await salvarProduto({id:$("fId").value||undefined,nome:$("fNome").value.trim(),categoria:$("fCat").value.trim()||null,descricao:$("fDesc").value.trim(),preco:Number($("fPreco").value),preco_promo:$("fPromo").value.trim()?Number($("fPromo").value):null,foto,video:video||null,disponivel:$("fDisp").checked,destaque_bf:$("fBf").checked});$("productOverlay").remove();renderAdminAba();toast("Produto salvo com sucesso.")}catch(ex){err.textContent=ex.message||String(ex)}finally{b.disabled=false;b.textContent="Salvar produto"}
  }
 });
 async function init(){
