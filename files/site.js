@@ -82,8 +82,9 @@ async function loadPageContent(){
  try{
   if(window.supabase){
    const client=window.supabase.createClient("https://kudqwapylbtwmyfkzcsp.supabase.co","sb_publishable_-UXAFeJrixAEBw33D9ejMA_k9ITR9Mu");
-   const {data,error}=await client.from("config").select("conteudo").eq("id",1).maybeSingle();
+   const [{data,error},{data:productRows,error:productError}]=await Promise.all([client.from("config").select("conteudo").eq("id",1).maybeSingle(),client.from("produtos").select("*").order("created_at",{ascending:false})]);
    if(!error&&data?.conteudo)pageContent=data.conteudo;
+   if(!productError&&Array.isArray(productRows))state.produtos=productRows;
   }
  }catch(e){console.warn("Não foi possível carregar conteúdo institucional",e)}
 }
