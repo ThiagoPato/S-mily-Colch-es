@@ -330,3 +330,11 @@
  .institutional-cta{padding:24px 18px}
 }
 @media(max-width:420px){.factory-gallery{grid-template-columns:1fr}.factory-gallery figure{aspect-ratio:16/10}}
+
+
+.map-overview{max-width:100%;margin-top:16px;padding:15px}
+.map-overview iframe{height:420px}
+.map-caption{margin:10px 3px 2px;color:var(--muted);font-size:.72rem;line-height:1.5}
+.content-editor input[type=file]{padding:10px!important;background:#fff}
+.content-editor .field small{font-size:.67rem;font-weight:450;color:var(--muted);line-height:1.45}
+@media(max-width:760px){.map-overview iframe{height:330px}}
