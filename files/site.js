@@ -137,6 +137,9 @@ function enhanceHome(){
  document.querySelectorAll('.text-btn').forEach(a=>{a.href="contato.html";a.removeAttribute("target")});
 }
 function loaderDone(){const x=$("pageLoader");if(!x)return;requestAnimationFrame(()=>setTimeout(()=>{x.classList.add("hidden");setTimeout(()=>x.remove(),260)},430));}
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape")document.querySelector("#productDetailOverlay")?.remove();
+});
 document.addEventListener("click",e=>{const filterToggle=e.target.closest("#mobileFilterToggle");if(filterToggle){const panel=$("catalogFilters"),expanded=filterToggle.getAttribute("aria-expanded")==="true";filterToggle.setAttribute("aria-expanded",String(!expanded));panel?.classList.toggle("is-open",!expanded);filterToggle.querySelector(".mobile-filter-icon").textContent=expanded?"＋":"−";return}const d=e.target.closest("[data-product-detail-id]");if(d){const p=products().find(x=>String(x.id)===String(d.dataset.productDetailId));if(p)showProductDetails(p);return}if(e.target.closest("[data-close-product-detail]")||e.target.id==="productDetailOverlay")$("productDetailOverlay")?.remove()});
 function initSite(){
  if(SITE_PAGE==="catalogo")renderCatalogo();
