@@ -368,3 +368,11 @@
  .mobile-filter .filter-row{display:none;flex-wrap:wrap;padding:12px 0 2px;gap:7px}
  .mobile-filter .filter-row.is-open{display:flex}
 }
+
+
+/* Campo de senha com controle de visibilidade */
+.password-input-wrap{position:relative;display:flex;align-items:center;width:100%}
+.password-input-wrap input{width:100%;padding-right:48px!important}
+.password-toggle{position:absolute;right:7px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:#777b89;cursor:pointer}
+.password-toggle:hover{background:#f1f2f7;color:var(--blue)}
+.password-toggle svg{width:19px;height:19px}
