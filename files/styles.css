@@ -84,3 +84,5 @@
 @media(max-width:980px){.hero-grid{grid-template-columns:1fr 1fr;gap:25px}.hero-visual{min-height:285px}.hero-visual img{min-height:285px}}
 @media(max-width:700px){.hero-grid{grid-template-columns:1fr;gap:28px}.hero-visual{min-height:220px;max-height:260px}.hero-visual img{min-height:220px;max-height:260px}.admin-sidebar nav button{gap:8px}.admin-sidebar nav button i{width:17px;flex-basis:17px}.sidebar-label{display:none}}
 @media(prefers-reduced-motion:reduce){.admin-sidebar nav button,.admin-sidebar nav button i,.hero-visual img{transition:none}}
+
+.product-image img{object-fit:contain}.product-image img.editorial-fallback{object-fit:cover}
