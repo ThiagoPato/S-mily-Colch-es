@@ -1,8 +1,8 @@
 /* Sâmilly Colchões — experiência da loja e painel administrativo */
 const CONFIG={
   whatsapp:"5599984973676",
-  supabaseUrl:"",
-  supabaseKey:"",
+  supabaseUrl:"https://kudqwapylbtwmyfkzcsp.supabase.co",
+  supabaseKey:"sb_publishable_-UXAFeJrixAEBw33D9ejMA_k9ITR9Mu",
   adminSenha:"samilly123",
   endereco:"Lojas em Campestre do Maranhão - MA e Porto Franco - MA",
   horario:"Seg a Sex, 08:00 às 18:00 • Sáb, 08:00 às 12:00",
