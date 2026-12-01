@@ -1,16 +1,16 @@
 /* Sâmilly — navegação multipágina e experiência visual */
-const SITE={
+const SITE_NAV={
  whatsapp:"5599984973676",
  endereco:"Av. Tocantins, em frente à Ótica Popular • Porto Franco - MA",
  horario:"Seg a Sex, 08:00 às 18:00 • Sáb, 08:00 às 12:00",
  instagram:"colchoes_samilly"
 };
-const PAGE=document.body.dataset.page||"loja";
+const SITE_PAGE=document.body.dataset.page||"loja";
 const KEY="samilly_demo_v4";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const brl=v=>Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
-const wa=t=>`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(t)}`;
+const wa=t=>`https://wa.me/${SITE_NAV.whatsapp}?text=${encodeURIComponent(t)}`;
 const seed={
  produtos:[
   {id:"1",nome:"Colchão Ortopédico Queen",categoria:"Colchões",descricao:"Molas ensacadas e conforto para o dia a dia.",preco:1290,preco_promo:990,foto:"",disponivel:true,destaque_bf:true},
@@ -29,7 +29,7 @@ const categories=()=>[...new Set(products().map(p=>p.categoria).filter(Boolean))
 const currentCategory=()=>new URLSearchParams(location.search).get("categoria")||"Todas";
 
 function header(){
- const active=PAGE==="loja"?"inicio":PAGE;
+ const active=SITE_PAGE==="loja"?"inicio":SITE_PAGE;
  return `<header class="site-header"><div class="header-main wrap">
   <a class="brand" href="index.html" aria-label="Sâmilly Colchões"><b>SÂMILLY</b><small>COLCHÕES</small></a>
   <div class="header-search"><span>⌕</span><input id="siteSearch" type="search" placeholder="O que você está procurando?"></div>
@@ -46,8 +46,8 @@ function header(){
 function footer(){
  return `<footer class="footer"><div class="wrap footer-grid">
   <div><a class="brand footer-brand" href="index.html"><b>SÂMILLY</b><small>COLCHÕES</small></a><p>Conforto, qualidade e atendimento próximo para transformar sua casa.</p></div>
-  <div><h4>Atendimento</h4><p>${esc(SITE.endereco)}</p><p>${esc(SITE.horario)}</p></div>
-  <div><h4>Fale conosco</h4><p><a href="contato.html">Contato</a></p><p><a href="https://instagram.com/${SITE.instagram}" target="_blank" rel="noopener">@${esc(SITE.instagram)}</a></p></div>
+  <div><h4>Atendimento</h4><p>${esc(SITE_NAV.endereco)}</p><p>${esc(SITE_NAV.horario)}</p></div>
+  <div><h4>Fale conosco</h4><p><a href="contato.html">Contato</a></p><p><a href="https://instagram.com/${SITE_NAV.instagram}" target="_blank" rel="noopener">@${esc(SITE_NAV.instagram)}</a></p></div>
  </div><div class="wrap footer-bottom"><span>© ${new Date().getFullYear()} Sâmilly Colchões</span><a href="admin.html">Área do lojista</a></div></footer>`;
 }
 function card(p,i=0){
@@ -75,11 +75,11 @@ function renderOfertas(){
 }
 function renderSobre(){
  renderHeaderFooter();
- $("conteudo").innerHTML=`<main><section class="page-hero"><div class="wrap"><span class="eyebrow dark">A Sâmilly</span><h1>Conforto sem complicação.</h1><p>Uma experiência simples para você encontrar produtos para sua casa e falar diretamente com nossa equipe.</p></div></section><section class="about-section"><div class="wrap about-grid"><div><span class="eyebrow dark">Nossa proposta</span><h2>Escolha com calma. Compre com confiança.</h2><p>A Sâmilly Colchões busca unir produtos selecionados, atendimento próximo e uma experiência de compra clara, sem complicação.</p><a class="primary-btn" href="contato.html">Fale conosco <span>→</span></a></div><div class="about-card"><b>Porto Franco — MA</b><span>${esc(SITE.endereco)}<br><br>${esc(SITE.horario)}</span></div></div></section></main>`;
+ $("conteudo").innerHTML=`<main><section class="page-hero"><div class="wrap"><span class="eyebrow dark">A Sâmilly</span><h1>Conforto sem complicação.</h1><p>Uma experiência simples para você encontrar produtos para sua casa e falar diretamente com nossa equipe.</p></div></section><section class="about-section"><div class="wrap about-grid"><div><span class="eyebrow dark">Nossa proposta</span><h2>Escolha com calma. Compre com confiança.</h2><p>A Sâmilly Colchões busca unir produtos selecionados, atendimento próximo e uma experiência de compra clara, sem complicação.</p><a class="primary-btn" href="contato.html">Fale conosco <span>→</span></a></div><div class="about-card"><b>Porto Franco — MA</b><span>${esc(SITE_NAV.endereco)}<br><br>${esc(SITE_NAV.horario)}</span></div></div></section></main>`;
 }
 function renderContato(){
  renderHeaderFooter();
- $("conteudo").innerHTML=`<main><section class="page-hero"><div class="wrap"><span class="eyebrow dark">Atendimento</span><h1>Fale conosco</h1><p>Escolha o canal que preferir. Nossa equipe está pronta para ajudar.</p></div></section><section class="section wrap contact-page"><div class="contact-grid"><a class="contact-card contact-whatsapp" href="${wa("Olá! Gostaria de conhecer os produtos da Sâmilly Colchões.")}" target="_blank" rel="noopener"><span class="contact-icon">WA</span><div><small>WhatsApp</small><h2>Converse com a loja</h2><p>Tire dúvidas, consulte produtos e confirme disponibilidade diretamente com a equipe.</p><strong>Enviar mensagem →</strong></div></a><a class="contact-card" href="https://instagram.com/${SITE.instagram}" target="_blank" rel="noopener"><span class="contact-icon">@</span><div><small>Instagram</small><h2>@${esc(SITE.instagram)}</h2><p>Acompanhe novidades, produtos e ofertas da Sâmilly.</p><strong>Ver Instagram →</strong></div></a></div><div class="contact-info"><div><span>Endereço</span><strong>${esc(SITE.endereco)}</strong></div><div><span>Horário</span><strong>${esc(SITE.horario)}</strong></div></div></section></main>`;
+ $("conteudo").innerHTML=`<main><section class="page-hero"><div class="wrap"><span class="eyebrow dark">Atendimento</span><h1>Fale conosco</h1><p>Escolha o canal que preferir. Nossa equipe está pronta para ajudar.</p></div></section><section class="section wrap contact-page"><div class="contact-grid"><a class="contact-card contact-whatsapp" href="${wa("Olá! Gostaria de conhecer os produtos da Sâmilly Colchões.")}" target="_blank" rel="noopener"><span class="contact-icon">WA</span><div><small>WhatsApp</small><h2>Converse com a loja</h2><p>Tire dúvidas, consulte produtos e confirme disponibilidade diretamente com a equipe.</p><strong>Enviar mensagem →</strong></div></a><a class="contact-card" href="https://instagram.com/${SITE_NAV.instagram}" target="_blank" rel="noopener"><span class="contact-icon">@</span><div><small>Instagram</small><h2>@${esc(SITE_NAV.instagram)}</h2><p>Acompanhe novidades, produtos e ofertas da Sâmilly.</p><strong>Ver Instagram →</strong></div></a></div><div class="contact-info"><div><span>Endereço</span><strong>${esc(SITE_NAV.endereco)}</strong></div><div><span>Horário</span><strong>${esc(SITE_NAV.horario)}</strong></div></div></section></main>`;
 }
 function enhanceHome(){
  $("cabecalho").innerHTML=header();$("rodape").innerHTML=footer();
@@ -90,10 +90,10 @@ function enhanceHome(){
 }
 function loaderDone(){const x=$("pageLoader");if(!x)return;requestAnimationFrame(()=>setTimeout(()=>{x.classList.add("hidden");setTimeout(()=>x.remove(),260)},430));}
 function initSite(){
- if(PAGE==="catalogo")renderCatalogo();
- else if(PAGE==="ofertas")renderOfertas();
- else if(PAGE==="sobre")renderSobre();
- else if(PAGE==="contato")renderContato();
+ if(SITE_PAGE==="catalogo")renderCatalogo();
+ else if(SITE_PAGE==="ofertas")renderOfertas();
+ else if(SITE_PAGE==="sobre")renderSobre();
+ else if(SITE_PAGE==="contato")renderContato();
  else enhanceHome();
  loaderDone();
 }
