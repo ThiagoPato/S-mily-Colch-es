@@ -357,3 +357,14 @@
 .preview-video{display:block;width:min(220px,100%);max-height:130px;border:1px solid #e5e5ec;border-radius:9px;background:#171717;object-fit:contain}
 .product-video-upload .product-preview-wrap{min-height:70px}
 @media(max-width:700px){.product-detail-modal{width:100%;max-height:92vh;margin:auto 0 0;padding:21px 17px calc(18px + env(safe-area-inset-bottom));border-radius:19px 19px 0 0}.product-detail-head h2{font-size:1.2rem}.product-detail-video video{max-height:260px}.product-detail-modal>.primary-btn{width:100%}}
+
+
+/* Filtros de categoria recolhidos no celular */
+.mobile-filter-toggle{display:none}
+@media(max-width:760px){
+ .mobile-filter{margin:16px 0 14px}
+ .mobile-filter-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:46px;padding:0 14px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--text);font:inherit;font-size:.78rem;font-weight:800;text-align:left;cursor:pointer}
+ .mobile-filter-icon{display:grid;place-items:center;width:25px;height:25px;border-radius:7px;background:#f0f1fa;color:var(--blue);font-size:1.05rem;line-height:1}
+ .mobile-filter .filter-row{display:none;flex-wrap:wrap;padding:12px 0 2px;gap:7px}
+ .mobile-filter .filter-row.is-open{display:flex}
+}
