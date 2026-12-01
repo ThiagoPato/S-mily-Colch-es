@@ -11,13 +11,13 @@ const CONFIG={
 const PAGE=document.body.dataset.page||"loja";
 const sb=CONFIG.supabaseUrl&&CONFIG.supabaseKey&&window.supabase?window.supabase.createClient(CONFIG.supabaseUrl,CONFIG.supabaseKey):null;
 const DEMO_KEY="samilly_demo_v4";
-let produtos=[],cfg={bf:true,banner:"Ofertas especiais Sâmilly"},sessaoOk=false;
+let produtos=[],categorias=[],cfg={bf:true,banner:"Ofertas especiais Sâmilly"},sessaoOk=false;
 let busca="",categoria="Todas",adminAba="dashboard";
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const brl=v=>Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
-const cats=()=>[...new Set(produtos.map(p=>p.categoria).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pt-BR"));
+const cats=()=>[...new Set([...categorias,...produtos.map(p=>p.categoria).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,"pt-BR"));
 const wa=(text)=>`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(text)}`;
 const productFallbackImage=p=>{const c=(p.categoria||"").toLowerCase();if(c.includes("sof"))return "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=900&q=85";if(c.includes("cama")||c.includes("banho"))return "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=900&q=85";if(c.includes("tapete"))return "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=900&q=85";return "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=85"};
 const refreshAdminIcons=()=>{if(window.lucide?.createIcons)window.lucide.createIcons({attrs:{"stroke-width":1.8}})};
@@ -37,13 +37,13 @@ async function carregar(){
  if(sb){
   const [p,c]=await Promise.all([sb.from("produtos").select("*").order("created_at",{ascending:false}),sb.from("config").select("*").eq("id",1).maybeSingle()]);
   if(p.error)throw p.error;if(c.error)throw c.error;
-  produtos=(p.data||[]).map(normalizar);if(c.data)cfg={bf:c.data.bf!==false,banner:c.data.banner||"Ofertas especiais Sâmilly"};
+  produtos=(p.data||[]).map(normalizar);if(c.data){cfg={bf:c.data.bf!==false,banner:c.data.banner||"Ofertas especiais Sâmilly"};categorias=Array.isArray(c.data.categorias)?c.data.categorias:[]}else categorias=[];categorias=[...new Set([...categorias,...produtos.map(x=>x.categoria).filter(Boolean)])];
  }else{
   const s=JSON.parse(localStorage.getItem(DEMO_KEY)||"null")||seed;
-  produtos=(s.produtos||[]).map(normalizar);cfg=s.cfg||seed.cfg;
+  produtos=(s.produtos||[]).map(normalizar);cfg=s.cfg||seed.cfg;categorias=[...new Set([...(s.categorias||[]),...produtos.map(x=>x.categoria).filter(Boolean)])];
  }
 }
-function gravar(){if(!sb)localStorage.setItem(DEMO_KEY,JSON.stringify({produtos,cfg}))}
+function gravar(){if(!sb)localStorage.setItem(DEMO_KEY,JSON.stringify({produtos,categorias,cfg}))}
 async function salvarProduto(p){
  const {id,created_at,updated_at,...data}=p;
  if(sb){const r=id?await sb.from("produtos").update(data).eq("id",id):await sb.from("produtos").insert(data);if(r.error)throw r.error}
@@ -54,7 +54,7 @@ async function excluirProduto(id){
  if(sb){const r=await sb.from("produtos").delete().eq("id",id);if(r.error)throw r.error}else{produtos=produtos.filter(p=>p.id!=id);gravar()}
  await carregar();
 }
-async function salvarCfg(n){cfg={...cfg,...n};if(sb){const r=await sb.from("config").upsert({id:1,bf:cfg.bf,banner:cfg.banner});if(r.error)throw r.error}else gravar()}
+async function salvarCfg(n){cfg={...cfg,...n};if(sb){const r=await sb.from("config").upsert({id:1,bf:cfg.bf,banner:cfg.banner,categorias});if(r.error)throw r.error}else gravar()}
 async function enviarFoto(file){
  const blob=await new Promise((res,rej)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const r=Math.min(1,1400/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=img.width*r;c.height=img.height*r;c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);c.toBlob(b=>b?res(b):rej(new Error("Falha ao processar imagem")),"image/jpeg",.86)};img.onerror=()=>rej(new Error("Imagem inválida"));img.src=url});
  if(sb){const name=`${Date.now()}_${Math.random().toString(36).slice(2,8)}.jpg`;const u=await sb.storage.from("produtos").upload(name,blob,{contentType:"image/jpeg"});if(u.error)throw u.error;return sb.storage.from("produtos").getPublicUrl(name).data.publicUrl}
@@ -112,16 +112,16 @@ function adminLogin(){
  document.body.className="admin-body";$("conteudo").innerHTML=`<main class="admin-login"><form class="login-card" id="adminLogin"><a class="admin-login-brand" href="index.html"><b>SÂMILLY</b><span>COLCHÕES</span></a><h1>Entrar no painel</h1><p>Gerencie o catálogo e as ofertas da loja.</p>${!sb?'<div class="admin-warning">Modo local ativo. Configure o Supabase antes de colocar o painel em produção.</div>':""}${sb?'<label>E-mail<input id="aEmail" type="email" required autocomplete="username"></label>':""}<label>Senha<input id="aSenha" type="password" required autocomplete="current-password"></label><div class="form-error" id="aErro"></div><button class="primary-btn full">Entrar <span>→</span></button><a class="back-link" href="index.html">← Voltar para a loja</a></form></main>`;
 }
 function adminShell(){
- document.body.className="admin-body";$("conteudo").innerHTML=`<div class="admin-shell"><aside class="admin-sidebar"><a class="admin-logo" href="index.html"><b>SÂMILLY</b><span>COLCHÕES</span></a><div class="sidebar-label">MENU PRINCIPAL</div><nav><button data-admin-tab="dashboard" class="active"><i data-lucide="layout-dashboard"></i><span>Visão geral</span></button><button data-admin-tab="produtos"><i data-lucide="package"></i><span>Produtos</span></button><button data-admin-tab="ofertas"><i data-lucide="tags"></i><span>Ofertas</span></button><button data-admin-tab="config"><i data-lucide="sliders-horizontal"></i><span>Configurações</span></button></nav><div class="sidebar-bottom"><a href="index.html"><i data-lucide="store"></i><span>Ver loja</span></a><button id="adminSair"><i data-lucide="log-out"></i><span>Sair</span></button></div></aside><main class="admin-main"><header class="admin-header"><div><span class="admin-overline">PAINEL DA LOJA</span><h1 id="adminTitle">Visão geral</h1></div><div id="adminStatus"></div></header><div class="admin-content" id="adminContent"></div></main></div>`;
+ document.body.className="admin-body";$("conteudo").innerHTML=`<div class="admin-shell"><aside class="admin-sidebar"><a class="admin-logo" href="index.html"><b>SÂMILLY</b><span>COLCHÕES</span></a><div class="sidebar-label">MENU PRINCIPAL</div><nav><button data-admin-tab="dashboard" class="active"><i data-lucide="layout-dashboard"></i><span>Visão geral</span></button><button data-admin-tab="produtos"><i data-lucide="package"></i><span>Produtos</span></button><button data-admin-tab="ofertas"><i data-lucide="tags"></i><span>Ofertas</span></button><button data-admin-tab="categorias"><i data-lucide="layers"></i><span>Categorias</span></button><button data-admin-tab="config"><i data-lucide="sliders-horizontal"></i><span>Configurações</span></button></nav><div class="sidebar-bottom"><a href="index.html"><i data-lucide="store"></i><span>Ver loja</span></a><button id="adminSair"><i data-lucide="log-out"></i><span>Sair</span></button></div></aside><main class="admin-main"><header class="admin-header"><div><span class="admin-overline">PAINEL DA LOJA</span><h1 id="adminTitle">Visão geral</h1></div><div id="adminStatus"></div></header><div class="admin-content" id="adminContent"></div></main></div>`;
  renderAdminAba();refreshAdminIcons();
 }
 function adminStatus() {return `<span class="connection"><i class="${sb?"online":"offline"}"></i>${sb?"Conectado":"Modo local"}</span>`}
 function renderAdminAba(){
- const title={dashboard:"Visão geral",produtos:"Produtos",ofertas:"Ofertas",config:"Configurações"}[adminAba];
+ const title={dashboard:"Visão geral",produtos:"Produtos",ofertas:"Ofertas",categorias:"Categorias",config:"Configurações"}[adminAba];
  $("adminTitle").textContent=title;$("adminStatus").innerHTML=adminStatus();
  document.querySelectorAll("[data-admin-tab]").forEach(x=>x.classList.toggle("active",x.dataset.adminTab===adminAba));
  const c=$("adminContent");c.classList.remove("admin-enter");void c.offsetWidth;c.classList.add("admin-enter");
- if(adminAba==="dashboard")dashboard();else if(adminAba==="produtos")produtosAdmin();else if(adminAba==="ofertas")ofertasAdmin();else configAdmin();
+ if(adminAba==="dashboard")dashboard();else if(adminAba==="produtos")produtosAdmin();else if(adminAba==="ofertas")ofertasAdmin();else if(adminAba==="categorias")categoriasAdmin();else configAdmin();
  refreshAdminIcons();
 }
 function dashboard(){
@@ -152,10 +152,10 @@ function productForm(p=null){
    </div>
    <input type="hidden" id="fId" value="${esc(p?.id||"")}">
    <input type="hidden" id="fFotoAtual" value="${esc(fotoAtual)}">
-   <datalist id="listaCats">${cats().map(c=>`<option value="${esc(c)}">`).join("")}</datalist>
+   
    <div class="form-grid product-fields">
     <div class="product-field span-2"><label for="fNome">Nome do produto <em>*</em></label><input id="fNome" type="text" maxlength="80" placeholder="Ex.: Colchão Ortopédico Queen" autocomplete="off" required value="${esc(p?.nome||"")}"><small>Use um nome claro para facilitar a identificação.</small></div>
-    <div class="product-field span-2"><label for="fCat">Categoria</label><input id="fCat" type="text" list="listaCats" maxlength="40" placeholder="Ex.: Colchões" value="${esc(p?.categoria||"")}"></div>
+    <div class="product-field span-2"><label for="fCat">Categoria</label><select id="fCat"><option value="">Sem categoria</option>${cats().map(c=>`<option value="${esc(c)}" ${p?.categoria===c?"selected":""}>${esc(c)}</option>`).join("")}</select><small>Para criar ou editar categorias, use a aba Categorias do painel.</small></div>
     <div class="product-field span-2"><label for="fDesc">Descrição</label><textarea id="fDesc" rows="3" maxlength="220" placeholder="Descreva os detalhes e diferenciais do produto...">${esc(p?.descricao||"")}</textarea><small>Uma descrição curta ajuda o cliente a entender o produto.</small></div>
     <div class="product-field"><label for="fPreco">Preço normal (R$) <em>*</em></label><div class="price-input-wrap"><span>R$</span><input id="fPreco" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00" required value="${p?.preco??""}"></div></div>
     <div class="product-field"><label for="fPromo">Preço promocional (R$)</label><div class="price-input-wrap"><span>R$</span><input id="fPromo" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Opcional" value="${p?.preco_promo??""}"></div><small>Deixe vazio se não estiver em promoção.</small></div>
