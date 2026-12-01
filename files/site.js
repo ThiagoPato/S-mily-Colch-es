@@ -43,6 +43,9 @@ function header(){
   <a href="catalogo.html" class="${active==="catalogo"?"selected":""}">Produtos</a>
   <a href="ofertas.html" class="${active==="ofertas"?"selected":""}">Ofertas</a>
   <a href="sobre.html" class="${active==="sobre"?"selected":""}">A Sâmilly</a>
+  <a href="atendimento.html" class="${active==="atendimento"?"selected":""}">Nossas lojas</a>
+  <a href="fabrica.html" class="${active==="fabrica"?"selected":""}">Fabricação</a>
+  <a href="lojas.html" class="${active==="lojas"?"selected":""}">Localização</a>
   <a href="contato.html" class="${active==="contato"?"selected":""}">Fale conosco</a>
  </div></nav></header>`;
 }
@@ -62,6 +65,40 @@ function card(p,i=0){
 }
 function catalogMarkup(list){
  return list.length?list.map(card).join(""):'<div class="empty-state">Não encontramos produtos para sua busca.</div>';
+}
+let pageContent={};
+async function loadPageContent(){
+ try{
+  const local=JSON.parse(localStorage.getItem(KEY)||"null");
+  pageContent=local?.cfg?.conteudo||{};
+ }catch(e){}
+ try{
+  if(window.supabase){
+   const client=window.supabase.createClient("https://kudqwapylbtwmyfkzcsp.supabase.co","sb_publishable_-UXAFeJrixAEBw33D9ejMA_k9ITR9Mu");
+   const {data,error}=await client.from("config").select("conteudo").eq("id",1).maybeSingle();
+   if(!error&&data?.conteudo)pageContent=data.conteudo;
+  }
+ }catch(e){console.warn("Não foi possível carregar conteúdo institucional",e)}
+}
+const storeData=()=>pageContent.lojas||{};
+const factoryData=()=>pageContent.fabrica||{};
+const storeAddress=(store,city)=>store.endereco||city;
+const mapEmbed=(address)=>"https://www.google.com/maps?q="+encodeURIComponent(address)+"&output=embed";
+function storeCard(store,city,icon){
+ const address=storeAddress(store,city),map=store.mapa||("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(address));
+ return `<article class="location-card"><div class="location-card-icon"><i data-lucide="${icon}"></i></div><div><span class="eyebrow dark">Nossa unidade</span><h2>${esc(store.nome||("Sâmilly Colchões — "+city))}</h2><p class="location-address">${esc(address)}</p><p>${esc(store.horario||"Consulte o horário de atendimento pelo WhatsApp.")}</p><a class="primary-btn" href="${esc(map)}" target="_blank" rel="noopener">Ver no Google Maps <span>↗</span></a></div></article>`;
+}
+function renderAtendimento(){
+ renderHeaderFooter();const l=storeData(),a=l.campestre||{},b=l.porto||{};
+ $("conteudo").innerHTML=`<main><section class="page-hero"><div class="wrap"><span class="eyebrow dark">Atendimento próximo</span><h1>Estamos prontos para receber você.</h1><p>Conheça nossas unidades em Campestre do Maranhão e Porto Franco. Escolha a loja mais conveniente e fale diretamente com nossa equipe.</p></div></section><section class="section wrap"><div class="location-grid">${storeCard(a,"Campestre do Maranhão — MA","store")}${storeCard(b,"Porto Franco — MA","map-pin")}</div><div class="institutional-cta"><h2>Precisa de ajuda para escolher?</h2><p>Converse com a equipe da Sâmilly pelo WhatsApp.</p><a class="primary-btn" href="${wa("Olá! Gostaria de falar com a equipe da Sâmilly.")}" target="_blank" rel="noopener">Falar pelo WhatsApp <span>→</span></a></div></section></main>`;window.lucide?.createIcons?.();
+}
+function renderFabrica(){
+ renderHeaderFooter();const f=factoryData(),imgs=Array.isArray(f.imagens)?f.imagens:[];
+ $("conteudo").innerHTML=`<main><section class="page-hero"><div class="wrap"><span class="eyebrow dark">Fabricação própria</span><h1>${esc(f.titulo||"Conheça nossa fabricação")}</h1><p>${esc(f.descricao||"Nossa fabricação própria fica em Campestre do Maranhão. Conheça um pouco do processo e da estrutura da Sâmilly.")}</p></div></section><section class="section wrap"><div class="factory-gallery">${imgs.map((src,i)=>`<figure><img src="${esc(src)}" alt="Imagem da fábrica Sâmilly ${i+1}" loading="lazy"></figure>`).join("")||'<div class="factory-empty"><i data-lucide="images"></i><h2>Em breve, imagens da nossa fábrica</h2><p>As fotos serão adicionadas pela equipe da Sâmilly.</p></div>'}</div><div class="institutional-cta"><h2>Produção em Campestre do Maranhão</h2><p>Fabricação própria e atendimento nas lojas de Campestre do Maranhão e Porto Franco.</p><a class="primary-btn" href="atendimento.html">Conheça nossas lojas <span>→</span></a></div></section></main>`;window.lucide?.createIcons?.();
+}
+function renderLojas(){
+ renderHeaderFooter();const l=storeData(),a=l.campestre||{},b=l.porto||{},addrA=storeAddress(a,"Campestre do Maranhão — MA"),addrB=storeAddress(b,"Porto Franco — MA");
+ $("conteudo").innerHTML=`<main><section class="page-hero"><div class="wrap"><span class="eyebrow dark">Estamos por perto</span><h1>Encontre a Sâmilly.</h1><p>Veja onde estão nossas duas unidades e trace sua rota até a loja mais próxima.</p></div></section><section class="section wrap"><div class="location-grid">${storeCard(a,"Campestre do Maranhão — MA","map-pin")}${storeCard(b,"Porto Franco — MA","map-pin")}</div><div class="map-section"><div class="section-heading"><div><span class="eyebrow dark">Localização</span><h2>Nossas unidades no mapa</h2><p>Selecione o mapa da loja desejada para abrir a rota no Google Maps.</p></div></div><div class="map-grid"><div class="map-frame"><h3>Campestre do Maranhão</h3><iframe title="Mapa da loja Sâmilly em Campestre do Maranhão" src="${mapEmbed(addrA)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div><div class="map-frame"><h3>Porto Franco</h3><iframe title="Mapa da loja Sâmilly em Porto Franco" src="${mapEmbed(addrB)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div></div></div></section></main>`;window.lucide?.createIcons?.();
 }
 function renderHeaderFooter(){ $("cabecalho").innerHTML=header(); $("rodape").innerHTML=footer(); }
 function renderCatalogo(){
@@ -97,9 +134,12 @@ function initSite(){
  else if(SITE_PAGE==="ofertas")renderOfertas();
  else if(SITE_PAGE==="sobre")renderSobre();
  else if(SITE_PAGE==="contato")renderContato();
+ else if(SITE_PAGE==="atendimento")renderAtendimento();
+ else if(SITE_PAGE==="fabrica")renderFabrica();
+ else if(SITE_PAGE==="lojas")renderLojas();
  else enhanceHome();
  loaderDone();
 }
-setTimeout(()=>{try{initSite()}catch(error){console.error('Falha ao iniciar a navegação:',error);loaderDone()}},0);
+setTimeout(async()=>{try{await loadPageContent();initSite()}catch(error){console.error('Falha ao iniciar a navegação:',error);loaderDone()}},0);
 
 })();
