@@ -3,7 +3,6 @@ const CONFIG={
   whatsapp:"5599984973676",
   supabaseUrl:"https://kudqwapylbtwmyfkzcsp.supabase.co",
   supabaseKey:"sb_publishable_-UXAFeJrixAEBw33D9ejMA_k9ITR9Mu",
-  adminSenha:"samilly123",
   endereco:"Lojas em Campestre do Maranhão - MA e Porto Franco - MA",
   horario:"Seg a Sex, 08:00 às 18:00 • Sáb, 08:00 às 12:00",
   instagram:"colchoes_samilly"
@@ -67,8 +66,8 @@ async function enviarFoto(file){
  if(sb){const name=`${Date.now()}_${Math.random().toString(36).slice(2,8)}.jpg`;const u=await sb.storage.from("produtos").upload(name,blob,{contentType:"image/jpeg"});if(u.error)throw u.error;return sb.storage.from("produtos").getPublicUrl(name).data.publicUrl}
  return await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(blob)});
 }
-async function verificarSessao(){if(sb){const r=await sb.auth.getSession();sessaoOk=!!r.data.session}}
-async function entrar(email,senha){if(sb){const r=await sb.auth.signInWithPassword({email,password:senha});if(r.error)throw new Error("E-mail ou senha inválidos.")}else if(senha!==CONFIG.adminSenha)throw new Error("Senha incorreta.");sessaoOk=true}
+async function verificarSessao(){sessaoOk=false;if(!sb)return;const r=await sb.auth.getSession();if(r.error)throw r.error;sessaoOk=!!r.data.session}
+async function entrar(email,senha){if(!sb)throw new Error("Serviço de autenticação indisponível.");const r=await sb.auth.signInWithPassword({email,password:senha});if(r.error)throw new Error("E-mail ou senha inválidos.");sessaoOk=true}
 async function sair(){if(sb)await sb.auth.signOut();sessaoOk=false}
 function toast(msg,type="ok"){let x=$("toast");if(!x){document.body.insertAdjacentHTML("beforeend",'<div id="toast"></div>');x=$("toast")}x.textContent=msg;x.className="toast "+type+" show";clearTimeout(window.__toast);window.__toast=setTimeout(()=>x.classList.remove("show"),3200)}
 
@@ -134,9 +133,16 @@ function renderGrade(){
 function scrollToSection(id){const x=$(id);if(x)x.scrollIntoView({behavior:"smooth",block:"start"})}
 
 function adminLogin(){
- document.body.className="admin-body";$("conteudo").innerHTML=`<main class="admin-login"><form class="login-card" id="adminLogin"><a class="admin-login-brand" href="index.html"><b>SÂMILLY</b><span>COLCHÕES</span></a><h1>Entrar no painel</h1><p>Gerencie o catálogo e as ofertas da loja.</p>${!sb?'<div class="admin-warning">Modo local ativo. Configure o Supabase antes de colocar o painel em produção.</div>':""}${sb?'<label>E-mail<input id="aEmail" type="email" required autocomplete="username"></label>':""}<label>Senha<div class="password-input-wrap"><input id="aSenha" type="password" required autocomplete="current-password"><button class="password-toggle" id="togglePassword" type="button" aria-label="Mostrar senha" aria-pressed="false"><i data-lucide="eye"></i></button></div></label><div class="form-error" id="aErro"></div><button class="primary-btn full">Entrar <span>→</span></button><a class="back-link" href="index.html">← Voltar para a loja</a></form></main>`;
+ document.body.className="admin-body";
+ if(!sb){
+  $("conteudo").innerHTML=`<main class="admin-login"><section class="login-card"><a class="admin-login-brand" href="index.html"><b>SÂMILLY</b><span>COLCHÕES</span></a><h1>Painel indisponível</h1><p>Não foi possível conectar ao serviço de autenticação. O acesso administrativo foi bloqueado por segurança. Tente novamente mais tarde.</p><div class="admin-warning">Nenhum modo de acesso local está habilitado.</div><a class="back-link" href="index.html">← Voltar para a loja</a></section></main>`;
+  return;
+ }
+ $("conteudo").innerHTML=`<main class="admin-login"><form class="login-card" id="adminLogin"><a class="admin-login-brand" href="index.html"><b>SÂMILLY</b><span>COLCHÕES</span></a><h1>Entrar no painel</h1><p>Gerencie o catálogo e as ofertas da loja.</p><label>E-mail<input id="aEmail" type="email" required autocomplete="username"></label><label>Senha<div class="password-input-wrap"><input id="aSenha" type="password" required autocomplete="current-password"><button class="password-toggle" id="togglePassword" type="button" aria-label="Mostrar senha" aria-pressed="false"><i data-lucide="eye"></i></button></div></label><div class="form-error" id="aErro"></div><button class="primary-btn full">Entrar <span>→</span></button><a class="back-link" href="index.html">← Voltar para a loja</a></form></main>`;
+ refreshAdminIcons();
 }
 function adminShell(){
+ if(!sb||!sessaoOk){adminLogin();return}
  document.body.className="admin-body";$("conteudo").innerHTML=`<div class="admin-shell"><aside class="admin-sidebar"><a class="admin-logo" href="index.html"><b>SÂMILLY</b><span>COLCHÕES</span></a><div class="sidebar-label">MENU PRINCIPAL</div><nav><button data-admin-tab="dashboard" class="active"><i data-lucide="layout-dashboard"></i><span>Visão geral</span></button><button data-admin-tab="produtos"><i data-lucide="package"></i><span>Produtos</span></button><button data-admin-tab="ofertas"><i data-lucide="tags"></i><span>Ofertas</span></button><button data-admin-tab="categorias"><i data-lucide="layers"></i><span>Categorias</span></button><button data-admin-tab="conteudo"><i data-lucide="panels-top-left"></i><span>Páginas do site</span></button><button data-admin-tab="config"><i data-lucide="sliders-horizontal"></i><span>Configurações</span></button></nav><div class="sidebar-bottom"><a href="index.html"><i data-lucide="store"></i><span>Ver loja</span></a><button id="adminSair"><i data-lucide="log-out"></i><span>Sair</span></button></div></aside><main class="admin-main"><header class="admin-header"><div><span class="admin-overline">PAINEL DA LOJA</span><h1 id="adminTitle">Visão geral</h1></div><div id="adminStatus"></div></header><div class="admin-content" id="adminContent"></div></main></div>`;
  renderAdminAba();refreshAdminIcons();
 }
