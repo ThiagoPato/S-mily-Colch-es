@@ -385,3 +385,10 @@
  body.admin-body #productOverlay{position:fixed;inset:0;z-index:9999;align-items:flex-start;justify-content:center;overflow-y:auto;padding:12px 10px calc(20px + env(safe-area-inset-bottom));}
  body.admin-body #productOverlay .product-modal{position:relative;z-index:10000;width:100%;max-width:600px;max-height:none;margin:0 auto;border-radius:14px;padding:18px 15px;overflow:visible;}
 }
+
+
+/* Opções separadas para capturar mídia ou selecionar da galeria */
+.upload-options{display:flex;flex-wrap:wrap;gap:9px;margin-top:10px}
+.upload-options .upload-button{flex:1 1 150px;justify-content:center;min-height:44px}
+.upload-options .upload-button input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+@media(max-width:480px){.upload-options{display:grid;grid-template-columns:1fr 1fr}.upload-options .upload-button{min-width:0;padding:10px 7px;font-size:.82rem}}
