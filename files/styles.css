@@ -392,3 +392,25 @@
 .upload-options .upload-button{flex:1 1 150px;justify-content:center;min-height:44px}
 .upload-options .upload-button input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 @media(max-width:480px){.upload-options{display:grid;grid-template-columns:1fr 1fr}.upload-options .upload-button{min-width:0;padding:10px 7px;font-size:.82rem}}
+
+
+/* Galeria de mídia na visualização do produto */
+.product-gallery{display:grid;gap:12px;margin:0 0 18px}
+.product-gallery-stage{display:grid;place-items:center;width:100%;aspect-ratio:16/11;max-height:390px;overflow:hidden;border-radius:15px;background:linear-gradient(145deg,#f7f7f8,#ededf0);border:1px solid #e8e8ec}
+.product-gallery-stage img,.product-gallery-stage video{display:block;width:100%;height:100%;object-fit:contain;background:#111}
+.product-gallery-stage img{background:#f5f5f6}
+.product-gallery-thumbs{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.product-gallery-thumb{position:relative;display:block;flex:0 0 76px;width:76px;height:76px;padding:3px;overflow:hidden;border:1px solid #e1e1e7;border-radius:11px;background:#fff;cursor:pointer;transition:border-color .18s,box-shadow .18s,transform .18s}
+.product-gallery-thumb:hover{transform:translateY(-2px);border-color:#a9abc9}
+.product-gallery-thumb.active{border:2px solid var(--blue);padding:2px;box-shadow:0 0 0 3px rgba(41,45,134,.10)}
+.product-gallery-thumb>img,.gallery-video-thumb,.gallery-video-thumb video{display:block;width:100%;height:100%;object-fit:cover;border-radius:7px}
+.gallery-video-thumb{position:relative;overflow:hidden;background:#171717}
+.gallery-video-thumb video{opacity:.82}
+.gallery-video-thumb i{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-style:normal;font-size:1.1rem;text-shadow:0 1px 5px #000}
+.product-gallery-empty{display:grid;place-items:center;aspect-ratio:16/9;margin-bottom:18px;border-radius:14px;background:#f3f3f5;color:#8b8b95;font-size:.8rem}
+@media(max-width:700px){
+ .product-gallery{gap:10px;margin-bottom:15px}
+ .product-gallery-stage{aspect-ratio:4/3;max-height:310px;border-radius:13px}
+ .product-gallery-thumbs{gap:8px}
+ .product-gallery-thumb{flex-basis:66px;width:66px;height:66px;border-radius:10px}
+}
