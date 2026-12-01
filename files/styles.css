@@ -232,3 +232,50 @@
  .product-modal-clean{padding-left:14px;padding-right:14px}
  .product-modal-clean .modal-actions{margin-left:-14px;margin-right:-14px;padding-left:14px;padding-right:14px}
 }
+
+
+/* Gerenciamento de categorias */
+.product-field select{display:block;width:100%;height:47px;margin:0;padding:0 13px;border:1px solid #dedfe7;border-radius:10px;background:#fff;color:var(--text);font:inherit;font-size:.83rem;outline:0}
+.product-field select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(41,45,134,.09)}
+.category-admin-card{overflow:hidden}
+.category-count{display:inline-flex;align-items:center;white-space:nowrap;padding:7px 10px;border-radius:999px;background:#f0f1fa;color:var(--blue);font-size:.68rem;font-weight:800}
+.category-admin-list{display:flex;flex-direction:column}
+.category-admin-item{display:flex;align-items:center;gap:13px;padding:15px 2px;border-bottom:1px solid var(--line)}
+.category-admin-item:last-child{border-bottom:0}
+.category-admin-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:12px;background:#f0f1fa;color:var(--blue)}
+.category-admin-icon svg{width:19px;height:19px}
+.category-admin-info{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.category-admin-info strong{font-size:.82rem;color:var(--text);overflow-wrap:anywhere}
+.category-admin-info small{font-size:.66rem;color:var(--muted)}
+.category-admin-actions{display:flex;align-items:center;gap:7px}
+.category-admin-actions .secondary-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:37px}
+.category-admin-actions .secondary-btn svg,.category-delete-btn svg{width:15px;height:15px}
+.category-delete-btn{width:37px;height:37px;display:grid;place-items:center;border:1px solid #f0dfe1;border-radius:8px;background:#fff;color:#b63a48;cursor:pointer;transition:background .18s,border-color .18s}
+.category-delete-btn:hover{background:#fff1f2;border-color:#e9c3c8}
+.category-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:42px 16px;text-align:center;color:var(--muted)}
+.category-empty>svg{width:30px;height:30px;color:#a3a5b5;margin-bottom:4px}
+.category-empty strong{font-size:.82rem;color:var(--text)}
+.category-empty span{font-size:.7rem}
+.category-tip{display:flex;align-items:flex-start;gap:9px;margin-top:13px;padding:13px 15px;border:1px solid #e8e9f0;border-radius:10px;background:#f8f8fb;color:#777b89;font-size:.68rem;line-height:1.5}
+.category-tip svg{width:16px;height:16px;flex:0 0 16px;color:var(--blue)}
+.category-modal{width:min(490px,100%);padding:25px;background:#fff;border-radius:16px;box-sizing:border-box}
+.category-modal *{box-sizing:border-box}
+.category-modal .modal-head{align-items:flex-start;gap:14px;margin-bottom:23px}
+.category-modal .modal-head>div>span{font-size:.6rem;letter-spacing:1.5px;color:var(--blue);font-weight:850}
+.category-modal .modal-head h2{font-size:1.35rem;margin:5px 0}
+.category-modal .modal-head p{font-size:.74rem;color:var(--muted);margin:0;line-height:1.5}
+.category-modal .product-field{margin-bottom:16px}
+.category-modal .product-field input{width:100%;height:47px;padding:0 13px;border:1px solid #dedfe7;border-radius:10px;font:inherit;font-size:.83rem;outline:0}
+.category-modal .product-field input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(41,45,134,.09)}
+.category-modal .modal-actions{margin-top:12px}
+@media(max-width:700px){
+ .category-admin-item{gap:9px;padding:13px 0}
+ .category-admin-icon{width:37px;height:37px;flex-basis:37px}
+ .category-admin-actions{gap:5px}
+ .category-admin-actions .secondary-btn{width:37px;height:37px;padding:0;font-size:0}
+ .category-admin-actions .secondary-btn svg{width:16px;height:16px}
+ .category-delete-btn{width:37px;height:37px}
+ .category-modal{width:100%;max-width:none;border-radius:19px 19px 0 0;padding:22px 17px calc(16px + env(safe-area-inset-bottom))}
+ .category-modal .modal-actions{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));margin:18px -17px calc(-16px - env(safe-area-inset-bottom));padding:13px 17px calc(16px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid #ececf0}
+ .category-modal .modal-actions button{flex:1;justify-content:center}
+}
