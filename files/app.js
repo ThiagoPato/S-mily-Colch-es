@@ -173,7 +173,7 @@ function categoriasAdmin(){
 }
 function categoryForm(nome=""){
  const editando=!!nome;
- $("adminContent").insertAdjacentHTML("beforeend",`<div class="modal-layer" id="categoryOverlay"><form class="category-modal" id="categoryForm">
+ document.body.insertAdjacentHTML("beforeend",`<div class="modal-layer" id="categoryOverlay"><form class="category-modal" id="categoryForm">
  <div class="modal-head"><div><span>ORGANIZAÇÃO DO CATÁLOGO</span><h2>${editando?"Editar categoria":"Nova categoria"}</h2><p>${editando?"Altere o nome e mantenha os produtos vinculados.":"Crie uma categoria para organizar os produtos da loja."}</p></div><button type="button" class="close-btn" data-close-category aria-label="Fechar">×</button></div>
  <input type="hidden" id="categoryOldName" value="${esc(nome)}">
  <div class="product-field"><label for="categoryName">Nome da categoria <em>*</em></label><input id="categoryName" type="text" maxlength="40" placeholder="Ex.: Colchões, Sofás, Cabeceiras..." required value="${esc(nome)}" autocomplete="off"></div>
@@ -314,6 +314,15 @@ document.addEventListener("click",async e=>{
  if(t.id==="adminSair"){await sair();adminLogin();return}
  if(t.id==="saveCampaign")try{await salvarCampanha();renderAdminAba();toast("Ofertas atualizadas.")}catch(err){toast("Erro ao salvar: "+err.message,"error")}
  if(t.id==="testConnection")testConnection();
+});
+document.addEventListener("keydown",e=>{
+ if(e.key!=="Escape")return;
+ const overlay=document.querySelector("#productOverlay, #categoryOverlay, #productDetailOverlay");
+ if(overlay)overlay.remove();
+});
+document.addEventListener("click",e=>{
+ if(!e.target.classList?.contains("modal-layer"))return;
+ if(["productOverlay","categoryOverlay","productDetailOverlay"].includes(e.target.id))e.target.remove();
 });
 document.addEventListener("input",e=>{
  if(e.target.id==="busca"){busca=e.target.value;renderGrade()}
