@@ -333,8 +333,7 @@ document.addEventListener("change",async e=>{
   if(t.id==="fotoArq"){const f=t.files[0];if(f){$("prevFoto").src=URL.createObjectURL(f);$("prevFoto").style.display="block"}return}
   if(t.dataset.quick){
     const p=produtos.find(x=>x.id==t.dataset.id);if(!p)return;
-    try{await salvarProduto({...p,[t.dataset.quick==="disp"?"disponibile":"destaque_bf"]:t.checked})}catch(err){showToast("Erro: "+err.message,"error");return}
-    if(t.dataset.quick==="disp")await salvarProduto({...p,disponivel:t.checked});
+    try{await salvarProduto({...p,[t.dataset.quick==="disp"?"disponivel":"destaque_bf"]:t.checked})}catch(err){showToast("Erro: "+err.message,"error");return}
     renderAdminAba();
   }
 });
