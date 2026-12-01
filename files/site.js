@@ -1,3 +1,5 @@
+(function(){
+"use strict";
 /* Sâmilly — navegação multipágina e experiência visual */
 const SITE_NAV={
  whatsapp:"5599984973676",
@@ -97,4 +99,6 @@ function initSite(){
  else enhanceHome();
  loaderDone();
 }
-setTimeout(initSite,0);
+setTimeout(()=>{try{initSite()}catch(error){console.error('Falha ao iniciar a navegação:',error);loaderDone()}},0);
+
+})();
