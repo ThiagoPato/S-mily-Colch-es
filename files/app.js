@@ -57,7 +57,7 @@ async function excluirProduto(id){
 async function salvarCfg(n){cfg={...cfg,...n};if(sb){const r=await sb.from("config").upsert({id:1,bf:cfg.bf,banner:cfg.banner,categorias,conteudo:cfg.conteudo||{}});if(r.error)throw r.error}else gravar()}
 async function enviarVideo(file){
  if(!file)return "";
- if(!/^video\\/(mp4|webm|ogg)$/.test(file.type))throw new Error("Formato inválido. Use MP4, WebM ou OGG.");
+ if(!/^video\/(mp4|webm|ogg)$/.test(file.type))throw new Error("Formato inválido. Use MP4, WebM ou OGG.");
  if(file.size>50*1024*1024)throw new Error("O vídeo deve ter no máximo 50 MB.");
  if(sb){const ext=(file.name.split(".").pop()||"mp4").toLowerCase().replace(/[^a-z0-9]/g,"");const name="videos/"+Date.now()+"_"+Math.random().toString(36).slice(2,8)+"."+ext;const u=await sb.storage.from("produtos").upload(name,file,{contentType:file.type});if(u.error)throw u.error;return sb.storage.from("produtos").getPublicUrl(name).data.publicUrl}
  return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("Falha ao ler vídeo"));reader.readAsDataURL(file)});
