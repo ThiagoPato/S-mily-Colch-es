@@ -11,7 +11,7 @@ const CONFIG={
 const PAGE=document.body.dataset.page||"loja";
 const sb=CONFIG.supabaseUrl&&CONFIG.supabaseKey&&window.supabase?window.supabase.createClient(CONFIG.supabaseUrl,CONFIG.supabaseKey):null;
 const DEMO_KEY="samilly_demo_v4";
-let produtos=[],categorias=[],cfg={bf:true,banner:"Ofertas especiais Sâmilly"},sessaoOk=false;
+let produtos=[],categorias=[],cfg={bf:true,banner:"Ofertas especiais Sâmilly",conteudo:{}},sessaoOk=false;
 let busca="",categoria="Todas",adminAba="dashboard";
 
 const $=id=>document.getElementById(id);
@@ -37,10 +37,10 @@ async function carregar(){
  if(sb){
   const [p,c]=await Promise.all([sb.from("produtos").select("*").order("created_at",{ascending:false}),sb.from("config").select("*").eq("id",1).maybeSingle()]);
   if(p.error)throw p.error;if(c.error)throw c.error;
-  produtos=(p.data||[]).map(normalizar);if(c.data){cfg={bf:c.data.bf!==false,banner:c.data.banner||"Ofertas especiais Sâmilly"};categorias=Array.isArray(c.data.categorias)?c.data.categorias:[]}else categorias=[];categorias=[...new Set([...categorias,...produtos.map(x=>x.categoria).filter(Boolean)])];
+  produtos=(p.data||[]).map(normalizar);if(c.data){cfg={bf:c.data.bf!==false,banner:c.data.banner||"Ofertas especiais Sâmilly",conteudo:c.data.conteudo||{}};categorias=Array.isArray(c.data.categorias)?c.data.categorias:[]}else categorias=[];categorias=[...new Set([...categorias,...produtos.map(x=>x.categoria).filter(Boolean)])];
  }else{
   const s=JSON.parse(localStorage.getItem(DEMO_KEY)||"null")||seed;
-  produtos=(s.produtos||[]).map(normalizar);cfg=s.cfg||seed.cfg;categorias=[...new Set([...(s.categorias||[]),...produtos.map(x=>x.categoria).filter(Boolean)])];
+  produtos=(s.produtos||[]).map(normalizar);cfg={...seed.cfg,...(s.cfg||{}),conteudo:(s.cfg||{}).conteudo||{}};categorias=[...new Set([...(s.categorias||[]),...produtos.map(x=>x.categoria).filter(Boolean)])];
  }
 }
 function gravar(){if(!sb)localStorage.setItem(DEMO_KEY,JSON.stringify({produtos,categorias,cfg}))}
@@ -54,7 +54,7 @@ async function excluirProduto(id){
  if(sb){const r=await sb.from("produtos").delete().eq("id",id);if(r.error)throw r.error}else{produtos=produtos.filter(p=>p.id!=id);gravar()}
  await carregar();
 }
-async function salvarCfg(n){cfg={...cfg,...n};if(sb){const r=await sb.from("config").upsert({id:1,bf:cfg.bf,banner:cfg.banner,categorias});if(r.error)throw r.error}else gravar()}
+async function salvarCfg(n){cfg={...cfg,...n};if(sb){const r=await sb.from("config").upsert({id:1,bf:cfg.bf,banner:cfg.banner,categorias,conteudo:cfg.conteudo||{}});if(r.error)throw r.error}else gravar()}
 async function enviarFoto(file){
  const blob=await new Promise((res,rej)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const r=Math.min(1,1400/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=img.width*r;c.height=img.height*r;c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);c.toBlob(b=>b?res(b):rej(new Error("Falha ao processar imagem")),"image/jpeg",.86)};img.onerror=()=>rej(new Error("Imagem inválida"));img.src=url});
  if(sb){const name=`${Date.now()}_${Math.random().toString(36).slice(2,8)}.jpg`;const u=await sb.storage.from("produtos").upload(name,blob,{contentType:"image/jpeg"});if(u.error)throw u.error;return sb.storage.from("produtos").getPublicUrl(name).data.publicUrl}
@@ -112,16 +112,16 @@ function adminLogin(){
  document.body.className="admin-body";$("conteudo").innerHTML=`<main class="admin-login"><form class="login-card" id="adminLogin"><a class="admin-login-brand" href="index.html"><b>SÂMILLY</b><span>COLCHÕES</span></a><h1>Entrar no painel</h1><p>Gerencie o catálogo e as ofertas da loja.</p>${!sb?'<div class="admin-warning">Modo local ativo. Configure o Supabase antes de colocar o painel em produção.</div>':""}${sb?'<label>E-mail<input id="aEmail" type="email" required autocomplete="username"></label>':""}<label>Senha<input id="aSenha" type="password" required autocomplete="current-password"></label><div class="form-error" id="aErro"></div><button class="primary-btn full">Entrar <span>→</span></button><a class="back-link" href="index.html">← Voltar para a loja</a></form></main>`;
 }
 function adminShell(){
- document.body.className="admin-body";$("conteudo").innerHTML=`<div class="admin-shell"><aside class="admin-sidebar"><a class="admin-logo" href="index.html"><b>SÂMILLY</b><span>COLCHÕES</span></a><div class="sidebar-label">MENU PRINCIPAL</div><nav><button data-admin-tab="dashboard" class="active"><i data-lucide="layout-dashboard"></i><span>Visão geral</span></button><button data-admin-tab="produtos"><i data-lucide="package"></i><span>Produtos</span></button><button data-admin-tab="ofertas"><i data-lucide="tags"></i><span>Ofertas</span></button><button data-admin-tab="categorias"><i data-lucide="layers"></i><span>Categorias</span></button><button data-admin-tab="config"><i data-lucide="sliders-horizontal"></i><span>Configurações</span></button></nav><div class="sidebar-bottom"><a href="index.html"><i data-lucide="store"></i><span>Ver loja</span></a><button id="adminSair"><i data-lucide="log-out"></i><span>Sair</span></button></div></aside><main class="admin-main"><header class="admin-header"><div><span class="admin-overline">PAINEL DA LOJA</span><h1 id="adminTitle">Visão geral</h1></div><div id="adminStatus"></div></header><div class="admin-content" id="adminContent"></div></main></div>`;
+ document.body.className="admin-body";$("conteudo").innerHTML=`<div class="admin-shell"><aside class="admin-sidebar"><a class="admin-logo" href="index.html"><b>SÂMILLY</b><span>COLCHÕES</span></a><div class="sidebar-label">MENU PRINCIPAL</div><nav><button data-admin-tab="dashboard" class="active"><i data-lucide="layout-dashboard"></i><span>Visão geral</span></button><button data-admin-tab="produtos"><i data-lucide="package"></i><span>Produtos</span></button><button data-admin-tab="ofertas"><i data-lucide="tags"></i><span>Ofertas</span></button><button data-admin-tab="categorias"><i data-lucide="layers"></i><span>Categorias</span></button><button data-admin-tab="conteudo"><i data-lucide="panels-top-left"></i><span>Páginas do site</span></button><button data-admin-tab="config"><i data-lucide="sliders-horizontal"></i><span>Configurações</span></button></nav><div class="sidebar-bottom"><a href="index.html"><i data-lucide="store"></i><span>Ver loja</span></a><button id="adminSair"><i data-lucide="log-out"></i><span>Sair</span></button></div></aside><main class="admin-main"><header class="admin-header"><div><span class="admin-overline">PAINEL DA LOJA</span><h1 id="adminTitle">Visão geral</h1></div><div id="adminStatus"></div></header><div class="admin-content" id="adminContent"></div></main></div>`;
  renderAdminAba();refreshAdminIcons();
 }
 function adminStatus() {return `<span class="connection"><i class="${sb?"online":"offline"}"></i>${sb?"Conectado":"Modo local"}</span>`}
 function renderAdminAba(){
- const title={dashboard:"Visão geral",produtos:"Produtos",ofertas:"Ofertas",categorias:"Categorias",config:"Configurações"}[adminAba];
+ const title={dashboard:"Visão geral",produtos:"Produtos",ofertas:"Ofertas",categorias:"Categorias",conteudo:"Páginas do site",config:"Configurações"}[adminAba];
  $("adminTitle").textContent=title;$("adminStatus").innerHTML=adminStatus();
  document.querySelectorAll("[data-admin-tab]").forEach(x=>x.classList.toggle("active",x.dataset.adminTab===adminAba));
  const c=$("adminContent");c.classList.remove("admin-enter");void c.offsetWidth;c.classList.add("admin-enter");
- if(adminAba==="dashboard")dashboard();else if(adminAba==="produtos")produtosAdmin();else if(adminAba==="ofertas")ofertasAdmin();else if(adminAba==="categorias")categoriasAdmin();else configAdmin();
+ if(adminAba==="dashboard")dashboard();else if(adminAba==="produtos")produtosAdmin();else if(adminAba==="ofertas")ofertasAdmin();else if(adminAba==="categorias")categoriasAdmin();else if(adminAba==="conteudo")conteudoAdmin();else configAdmin();
  refreshAdminIcons();
 }
 function dashboard(){
@@ -183,6 +183,41 @@ async function removerCategoria(nome){
  await carregar();
  renderAdminAba();
  toast("Categoria excluída.");
+}
+function conteudoAdmin(){
+ const c=cfg.conteudo||{}, lojas=c.lojas||{}, fabrica=c.fabrica||{};
+ const camp=lojas.campestre||{},porto=lojas.porto||{};
+ $("adminContent").innerHTML=`<div class="page-actions"><div><h2>Conteúdo institucional</h2><p>Edite as informações das lojas, da fábrica e as imagens exibidas nas páginas públicas.</p></div></div>
+ <form id="conteudoForm" class="admin-card content-editor">
+ <div class="card-heading"><div><h2>Atendimento próximo · Lojas</h2><p>Essas informações aparecem na página de atendimento e no mapa.</p></div></div>
+ <div class="content-editor-grid">
+ <div class="content-editor-section"><h3>Loja de Campestre do Maranhão</h3>
+ <label class="field">Nome exibido<input name="campNome" maxlength="70" value="${esc(camp.nome||"Sâmilly Colchões — Campestre do Maranhão")}"></label>
+ <label class="field">Endereço completo<input name="campEndereco" maxlength="180" placeholder="Preencha o endereço da loja" value="${esc(camp.endereco||"")}"></label>
+ <label class="field">Horário de atendimento<input name="campHorario" maxlength="100" value="${esc(camp.horario||"Seg a Sex, 08h às 18h · Sáb, 08h às 12h")}"></label>
+ <label class="field">Link do Google Maps (opcional)<input name="campMapa" type="url" placeholder="https://maps.google.com/..." value="${esc(camp.mapa||"")}"></label></div>
+ <div class="content-editor-section"><h3>Loja de Porto Franco</h3>
+ <label class="field">Nome exibido<input name="portoNome" maxlength="70" value="${esc(porto.nome||"Sâmilly Colchões — Porto Franco")}"></label>
+ <label class="field">Endereço completo<input name="portoEndereco" maxlength="180" placeholder="Preencha o endereço da loja" value="${esc(porto.endereco||"")}"></label>
+ <label class="field">Horário de atendimento<input name="portoHorario" maxlength="100" value="${esc(porto.horario||"Seg a Sex, 08h às 18h · Sáb, 08h às 12h")}"></label>
+ <label class="field">Link do Google Maps (opcional)<input name="portoMapa" type="url" placeholder="https://maps.google.com/..." value="${esc(porto.mapa||"")}"></label></div></div>
+ <div class="divider"></div><div class="card-heading"><div><h2>Fabricação própria</h2><p>Personalize o texto e adicione fotos da fábrica. Cole uma URL de imagem por linha.</p></div></div>
+ <label class="field">Título<input name="fabTitulo" maxlength="90" value="${esc(fabrica.titulo||"Conheça nossa fabricação")}"></label>
+ <label class="field">Descrição<textarea name="fabDescricao" rows="3" maxlength="500">${esc(fabrica.descricao||"Nossa fabricação própria fica em Campestre do Maranhão. Conheça um pouco do nosso processo e da estrutura da Sâmilly.")}</textarea></label>
+ <label class="field">Imagens da fábrica — uma URL por linha<textarea name="fabImagens" rows="5" placeholder="https://...">${esc((fabrica.imagens||[]).join("\n"))}</textarea></label>
+ <p class="content-editor-note">Dica: envie as fotos para um serviço de hospedagem de imagens e cole aqui os links públicos. Use imagens reais da fábrica.</p>
+ <div class="modal-actions"><button class="primary-btn" id="saveContent" type="submit">Salvar conteúdo <span>→</span></button></div>
+ </form>
+ <div class="category-tip"><i data-lucide="info"></i><span>As páginas públicas usam esses dados. Endereços e links do mapa só serão exibidos quando forem preenchidos pelo lojista; assim evitamos mostrar localizações incorretas.</span></div>`;
+}
+async function salvarConteudo(form){
+ const v=n=>form.elements[n].value.trim();
+ const imagens=v("fabImagens").split("\n").map(x=>x.trim()).filter(x=>/^https?:\/\//i.test(x));
+ await salvarCfg({conteudo:{lojas:{
+  campestre:{nome:v("campNome"),endereco:v("campEndereco"),horario:v("campHorario"),mapa:v("campMapa")},
+  porto:{nome:v("portoNome"),endereco:v("portoEndereco"),horario:v("portoHorario"),mapa:v("portoMapa")}
+ },fabrica:{titulo:v("fabTitulo"),descricao:v("fabDescricao"),imagens}}});
+ await carregar();
 }
 function configAdmin(){
  $("adminContent").innerHTML=`<div class="page-actions"><div><h2>Configurações</h2><p>Informações técnicas e conexão do painel.</p></div></div><section class="admin-card"><div class="card-heading"><div><h2>Conexão</h2><p>O painel precisa do Supabase para salvar alterações para todos os dispositivos.</p></div></div><div class="connection-box ${sb?"good":""}"><i></i><div><b>${sb?"Supabase conectado":"Supabase não configurado"}</b><span>${sb?"A loja está usando o banco de dados.":"O site está usando dados locais de demonstração."}</span></div></div><button class="secondary-btn" id="testConnection">Testar conexão</button><div id="connectionResult"></div></section><section class="admin-card"><div class="card-heading"><div><h2>Informações da loja</h2><p>Os dados de contato ficam no arquivo CONFIG do projeto.</p></div></div><div class="info-grid"><div><span>WhatsApp</span><b>${esc(CONFIG.whatsapp)}</b></div><div><span>Instagram</span><b>@${esc(CONFIG.instagram)}</b></div><div><span>Endereço</span><b>${esc(CONFIG.endereco)}</b></div><div><span>Horário</span><b>${esc(CONFIG.horario)}</b></div></div></section>`;
@@ -262,6 +297,7 @@ document.addEventListener("submit",async e=>{
   try{await salvarCategoria($("categoryName").value,$("categoryOldName").value);$("categoryOverlay")?.remove();renderAdminAba();toast("Categoria salva com sucesso.")}catch(ex){err.textContent=ex.message||String(ex)}finally{b.disabled=false;b.textContent=$("categoryOldName").value?"Salvar alterações":"Criar categoria"}
   return;
  }
+ if(f.id==="conteudoForm"){const b=$("saveContent");b.disabled=true;b.textContent="Salvando...";try{await salvarConteudo(f);renderAdminAba();toast("Conteúdo atualizado.")}catch(ex){toast("Erro ao salvar: "+(ex.message||ex),"error")}finally{b.disabled=false;b.innerHTML='Salvar conteúdo <span>→</span>'}return;}
  if(f.id==="productForm"){
   const b=$("saveProduct"),err=$("formErro");b.disabled=true;b.textContent="Salvando...";
   try{let foto=$("fFotoAtual").value;const file=$("fotoArq").files[0];if(file)foto=await enviarFoto(file);await salvarProduto({id:$("fId").value||undefined,nome:$("fNome").value.trim(),categoria:$("fCat").value.trim()||null,descricao:$("fDesc").value.trim(),preco:Number($("fPreco").value),preco_promo:$("fPromo").value.trim()?Number($("fPromo").value):null,foto,disponivel:$("fDisp").checked,destaque_bf:$("fBf").checked});$("productOverlay").remove();renderAdminAba();toast("Produto salvo com sucesso.")}catch(ex){err.textContent=ex.message||String(ex)}finally{b.disabled=false;b.textContent="Salvar produto"}
@@ -269,6 +305,7 @@ document.addEventListener("submit",async e=>{
 });
 async function init(){
  if(PAGE==="admin"){await verificarSessao();if(sessaoOk){try{await carregar();adminShell()}catch(e){adminLogin()}}else adminLogin();return}
+ if(PAGE!=="loja")return;
  try{await carregar()}catch(e){console.error(e)}renderHome();
 }
 init();
