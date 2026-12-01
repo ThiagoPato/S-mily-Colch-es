@@ -240,7 +240,7 @@ function configAdmin(){
 }
 function productForm(p=null){
  const fotoAtual=p?.foto||"",videoAtual=p?.video||"";
- $("adminContent").insertAdjacentHTML("beforeend",`<div class="modal-layer" id="productOverlay">
+ document.body.insertAdjacentHTML("beforeend",`<div class="modal-layer" id="productOverlay">
   <form class="product-modal product-modal-clean" id="productForm">
    <div class="modal-head">
     <div><span>CATÁLOGO DE PRODUTOS</span><h2>${p?"Editar produto":"Adicionar produto"}</h2><p>Preencha as informações que serão exibidas na loja.</p></div>
