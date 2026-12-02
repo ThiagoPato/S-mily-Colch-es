@@ -30,16 +30,32 @@ const seed={produtos:[
 {id:"5",nome:"Tapete Felpudo 2x1,5m",categoria:"Tapetes",descricao:"Maciez e acabamento para a sala.",preco:159,preco_promo:null,foto:"",disponivel:true,destaque_bf:false}
 ],cfg:{bf:true,banner:"Ofertas especiais Sâmilly"}};
 
+
+function nomesDemoProdutos(lista){
+ const contadores={};
+ return lista.map(p=>{
+  const categoria=String(p.categoria||"").toLocaleLowerCase("pt-BR");
+  let base="Produto";
+  if(categoria.includes("colch"))base="Colchão Modelo";
+  else if(categoria.includes("sof"))base="Sofá Modelo";
+  else if(categoria.includes("cabece"))base="Cabeceira Modelo";
+  else if(categoria.includes("cama")||categoria.includes("banho"))base="Jogo de Cama Modelo";
+  else if(categoria.includes("tapete"))base="Tapete Decorativo Modelo";
+  const numero=(contadores[base]||0)+1;contadores[base]=numero;
+  return {...p,nome:base+" "+String(numero).padStart(2,"0")};
+ });
+}
+
 const normalizar=p=>({...p,id:p.id??String(Date.now()),preco:Number(p.preco||0),preco_promo:p.preco_promo===""||p.preco_promo==null?null:Number(p.preco_promo),disponivel:p.disponivel!==false,destaque_bf:!!p.destaque_bf});
 
 async function carregar(){
  if(sb){
   const [p,c]=await Promise.all([sb.from("produtos").select("*").order("created_at",{ascending:false}),sb.from("config").select("*").eq("id",1).maybeSingle()]);
   if(p.error)throw p.error;if(c.error)throw c.error;
-  produtos=(p.data||[]).map(normalizar);if(c.data){cfg={bf:c.data.bf!==false,banner:c.data.banner||"Ofertas especiais Sâmilly",conteudo:c.data.conteudo||{}};categorias=Array.isArray(c.data.categorias)?c.data.categorias:[]}else categorias=[];categorias=[...new Set([...categorias,...produtos.map(x=>x.categoria).filter(Boolean)])];
+  produtos=nomesDemoProdutos((p.data||[]).map(normalizar));if(c.data){cfg={bf:c.data.bf!==false,banner:c.data.banner||"Ofertas especiais Sâmilly",conteudo:c.data.conteudo||{}};categorias=Array.isArray(c.data.categorias)?c.data.categorias:[]}else categorias=[];categorias=[...new Set([...categorias,...produtos.map(x=>x.categoria).filter(Boolean)])];
  }else{
   const s=JSON.parse(localStorage.getItem(DEMO_KEY)||"null")||seed;
-  produtos=(s.produtos||[]).map(normalizar);cfg={...seed.cfg,...(s.cfg||{}),conteudo:(s.cfg||{}).conteudo||{}};categorias=[...new Set([...(s.categorias||[]),...produtos.map(x=>x.categoria).filter(Boolean)])];
+  produtos=nomesDemoProdutos((s.produtos||[]).map(normalizar));cfg={...seed.cfg,...(s.cfg||{}),conteudo:(s.cfg||{}).conteudo||{}};categorias=[...new Set([...(s.categorias||[]),...produtos.map(x=>x.categoria).filter(Boolean)])];
  }
 }
 function gravar(){if(!sb)localStorage.setItem(DEMO_KEY,JSON.stringify({produtos,categorias,cfg}))}
