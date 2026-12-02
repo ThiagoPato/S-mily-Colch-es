@@ -14,6 +14,22 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const brl=v=>Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const siteFallbackImage=p=>{const c=(p.categoria||"").toLowerCase();if(c.includes("sof"))return "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=900&q=85";if(c.includes("cama")||c.includes("banho"))return "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=900&q=85";if(c.includes("tapete"))return "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=900&q=85";return "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=85"};
 const wa=t=>`https://wa.me/${SITE_NAV.whatsapp}?text=${encodeURIComponent(t)}`;
+
+function nomesDemoProdutos(lista){
+ const contadores={};
+ return lista.map(p=>{
+  const categoria=String(p.categoria||"").toLocaleLowerCase("pt-BR");
+  let base="Produto";
+  if(categoria.includes("colch"))base="Colchão Modelo";
+  else if(categoria.includes("sof"))base="Sofá Modelo";
+  else if(categoria.includes("cabece"))base="Cabeceira Modelo";
+  else if(categoria.includes("cama")||categoria.includes("banho"))base="Jogo de Cama Modelo";
+  else if(categoria.includes("tapete"))base="Tapete Decorativo Modelo";
+  const numero=(contadores[base]||0)+1;contadores[base]=numero;
+  return {...p,nome:base+" "+String(numero).padStart(2,"0")};
+ });
+}
+
 const seed={
  produtos:[
   {id:"1",nome:"Colchão Ortopédico Queen",categoria:"Colchões",descricao:"Molas ensacadas e conforto para o dia a dia.",preco:1290,preco_promo:990,foto:"",disponivel:true,destaque_bf:true},
@@ -87,6 +103,7 @@ async function loadPageContent(){
    if(!productError&&Array.isArray(productRows))state.produtos=productRows;
   }
  }catch(e){console.warn("Não foi possível carregar conteúdo institucional",e)}
+ state.produtos=nomesDemoProdutos(state.produtos||[]);
 }
 const storeData=()=>pageContent.lojas||{};
 const factoryData=()=>pageContent.fabrica||{};
